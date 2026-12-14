@@ -45,7 +45,7 @@ Functional Requirements
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall expose the functions declared in
@@ -59,7 +59,7 @@ Functional Requirements
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall use identical status code names
@@ -79,7 +79,7 @@ Functional Requirements
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall use identical algorithm identifier
@@ -99,7 +99,7 @@ Functional Requirements
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall represent keys at the C-compatible
@@ -108,12 +108,12 @@ Functional Requirements
    of a key handle.
 
 .. comp_req:: Protect caller-provided output buffers
-   :id: comp_req__pqc_provider__protect_output_buffers
+   :id: comp_req__pqc_provider__protect_outputs
    :version: 1
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    For cryptographic operations with an available implementation,
@@ -131,7 +131,7 @@ Functional Requirements
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    For a valid key handle returned by successful key generation,
@@ -144,17 +144,18 @@ Functional Requirements
    :reqtype: Interface
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
-   When signature verification completes, ``pqc_provider_verify()`` shall
-   return ``PqcProviderStatusOk`` for a valid signature and
-   ``PqcProviderStatusVerificationFailed`` for an invalid signature.
+   When signature verification completes, ``pqc_provider_verify()`` and
+   ``pqc_provider_verify_public_key()`` shall return ``PqcProviderStatusOk``
+   for a valid signature and ``PqcProviderStatusVerificationFailed`` for an
+   invalid signature.
 
-   ``pqc_provider_verify()`` shall return
+   Both verification entry points shall return
    ``PqcProviderStatusVerificationFailed`` only when verification was
    performed and the signature was determined to be invalid.
-   It shall not use this status when verification could not be
+   They shall not use this status when verification could not be
    performed.
 
 .. comp_req:: Provide ML-DSA signature operations
@@ -163,7 +164,7 @@ Functional Requirements
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    For supported ML-DSA algorithm identifiers, the PQC Provider
@@ -177,7 +178,7 @@ Functional Requirements
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    For supported ML-KEM algorithm identifiers, the PQC Provider
@@ -186,12 +187,12 @@ Functional Requirements
    decapsulate a ciphertext through the C-compatible interface.
 
 .. comp_req:: Validate pointer and length parameters
-   :id: comp_req__pqc_provider__pointer_length_validation
+   :id: comp_req__pqc_provider__pointer_lengths
    :version: 1
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    Before accessing memory, the PQC Provider component shall validate
@@ -208,7 +209,7 @@ Functional Requirements
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    Before writing an ML-KEM encapsulation result, the PQC Provider
@@ -220,12 +221,12 @@ Functional Requirements
    encapsulation result.
 
 .. comp_req:: Reject unsupported algorithm identifiers
-   :id: comp_req__pqc_provider__validate_algorithm_ids
+   :id: comp_req__pqc_provider__algorithm_ids
    :version: 1
    :reqtype: Functional
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :satisfied_by: comp__pqc_provider
 
    Each operation that accepts an algorithm identifier shall verify
@@ -261,7 +262,7 @@ Assumption of Use Requirements
    :reqtype: Process
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
 
    The integrating application shall include ``pqc_provider_ffi.h``
    corresponding to the linked PQC Provider library and shall call
@@ -273,7 +274,7 @@ Assumption of Use Requirements
    :reqtype: Process
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
 
    The integrating application shall check the status returned by
    each cryptographic operation. When the status is not
@@ -286,7 +287,7 @@ Assumption of Use Requirements
    :reqtype: Process
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
 
    The integrating application shall release each successfully
    generated key handle exactly once through ``pqc_provider_key_destroy()``
@@ -302,7 +303,7 @@ Environmental Requirements
    :reqtype: Process
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :tags: environment
 
    The integrating project shall provide a Bazel build environment

@@ -78,6 +78,8 @@ point for the planned PQC implementation.
 Static Diagrams for Unit Interactions
 -------------------------------------
 
+.. uml:: dd_example_ex_sta.puml
+
 The unit dependency chain is:
 
 ``PqcProviderBackendAdapter`` → ``PqcProvider`` →
@@ -102,8 +104,19 @@ The SIGN and VERIFY flow is:
    the C ABI. An imported public key uses ``pqc_provider_verify_public_key()``.
 5. The returned ``pqc_provider_status`` is translated into a daemon result.
 
+For an imported public key, key management first stores the raw public bytes
+in a ``PqcProviderKeyHandler`` without a native handle. The following sequence
+shows that verification path with valid integration inputs:
+
+.. uml:: dd_example_ex_dyn.puml
+
 The current flow reaches step 4, where the Rust placeholder returns
 ``PqcProviderStatusUnsupportedAlgorithm``. No signature is generated or verified.
+Both single-shot handlers map this FFI status to
+``DaemonErrorCode::kAlgorithmExecutionFailed``. An invalid-signature status
+would instead make VERIFY return ``false``; the placeholder cannot produce
+that outcome. Incremental update and finalization remain inherited from the
+base handlers and return ``DaemonErrorCode::kUnsupportedOperation``.
 
 Dynamic Design for Key Generation and KEM
 -----------------------------------------
@@ -145,7 +158,18 @@ Ownership, Buffer, and Error Handling
 
 A successful key-generation call is intended to transfer ownership of the
 opaque key handle to C++. ``PqcProviderKeyHandler`` stores that handle and must
-release it through ``pqc_provider_key_destroy()``.
+release it through ``pqc_provider_key_destroy()``. Its ``Release()`` method
+clears the native handle and cached public-key bytes exactly once; the
+destructor invokes that method as well.
+
+Imported raw public keys contain only cached public-key bytes. Their import
+permissions apply to public operations, and private-key permissions are set to
+``KeyOperationPermission::kNone``. Import validates the format, algorithm, and
+encoded length, but does not establish cryptographic validity.
+
+SIGN borrows a native handle, while VERIFY borrows the key-handler pointer.
+The owning key handler must remain alive and its material must remain available
+for the operation. Binding an operation handler does not transfer key ownership.
 
 Callers provide output buffers and their capacities to the FFI. The FFI reports
 the produced length through the corresponding output-length pointer. Invalid

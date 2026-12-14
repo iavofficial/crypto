@@ -28,9 +28,9 @@ PQC Provider Detailed Design
 
 The detailed design of the PQC Provider integration is documented in:
 
-   .. toctree::
+.. toctree::
 
-      detailed_design_example
+   detailed_design_example
 
 Inspection Checklist
 --------------------

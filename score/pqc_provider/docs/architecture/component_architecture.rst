@@ -101,13 +101,17 @@ The static view describes the stable C-compatible boundary between the crypto
 daemon and the Rust library. It covers the exported interface, shared status
 and algorithm identifiers, and opaque key handles.
 
+The :need:`mod__crypto_module` includes this component. Its internal
+composition is recorded in ``consists_of`` below. All component entries belong
+to the platform's :need:`feat__crypto` feature.
+
 .. comp:: PQC Provider
    :id: comp__pqc_provider
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
    :consists_of: comp__pqc_provider_backend_adapter,
       comp__pqc_provider_daemon_provider,
       comp__pqc_provider_c_abi,
@@ -119,7 +123,7 @@ and algorithm identifiers, and opaque key handles.
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :belongs_to: comp__pqc_provider
    :fulfils: comp_req__pqc_provider__provide_c_abi,
       comp_req__pqc_provider__stable_status_codes,
@@ -140,13 +144,13 @@ Dynamic Architecture
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :belongs_to: comp__pqc_provider
    :fulfils: comp_req__pqc_provider__ml_dsa_operations,
       comp_req__pqc_provider__ml_kem_operations,
-      comp_req__pqc_provider__validate_algorithm_ids,
-      comp_req__pqc_provider__pointer_length_validation,
-      comp_req__pqc_provider__protect_output_buffers,
+      comp_req__pqc_provider__algorithm_ids,
+      comp_req__pqc_provider__pointer_lengths,
+      comp_req__pqc_provider__protect_outputs,
       comp_req__pqc_provider__kem_output_buffers,
       comp_req__pqc_provider__verification_outcomes,
       comp_req__pqc_provider__key_handle_lifecycle
@@ -170,7 +174,7 @@ Interfaces
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
+   :status: valid
    :language: cpp
    :fulfils: comp_req__pqc_provider__provide_c_abi,
       comp_req__pqc_provider__stable_status_codes,
@@ -178,7 +182,8 @@ Interfaces
       comp_req__pqc_provider__opaque_key_handles
 
    The interface declares signature key generation, public-key export,
-   signing, verification, KEM key generation, KEM public-key export,
+   signing, verification with a native handle or imported public-key bytes,
+   KEM key generation, KEM public-key export,
    encapsulation, decapsulation, and key destruction. It exchanges stable
    status and algorithm identifiers and exposes keys through opaque handles.
 
@@ -190,8 +195,8 @@ Internal Components
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
 
    Exposes the ``pqc_provider`` backend identifier and provider-creator callback.
    ``ScoreProviderFactory`` invokes the callback for a matching configured
@@ -202,8 +207,8 @@ Internal Components
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
 
    Owns the PQC Provider key factory and creates handlers that route SIGN,
    VERIFY, and KEM-related key-management requests to the
@@ -214,8 +219,8 @@ Internal Components
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
 
    Defines the public function signatures, status values, algorithm
    identifiers, and opaque key-handle type used across the C++ and
@@ -226,8 +231,8 @@ Internal Components
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
 
    Exports the C-compatible symbols from Rust. Its cryptographic
    entry points currently return ``PqcProviderStatusUnsupportedAlgorithm``
@@ -238,8 +243,8 @@ Internal Components
    :version: 1
    :security: YES
    :safety: QM
-   :status: invalid
-   :belongs_to: feat__mtef
+   :status: valid
+   :belongs_to: feat__crypto
 
    Represents the concrete ML-DSA and ML-KEM implementation expected
    behind the Rust FFI. This backend is not connected in the current

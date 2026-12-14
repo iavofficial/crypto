@@ -54,11 +54,11 @@ The current parser does not read these values from an external configuration
 file. ``ScoreProviderFactory`` registers the provider using the values in the
 generated or explicitly supplied entry.
 
-``ProviderManagerFactory`` then applies ``ProviderConstructionPolicy`` before
+``ProviderManagerFactory`` applies ``ProviderConstructionPolicy`` before
 constructing providers. An empty construction policy allows every discovered
 provider; a non-empty policy allows only listed provider names. Include
 ``PQC_PROVIDER`` when using an explicit list. Marking an entry as required makes
-startup fail if that provider cannot be constructed.
+startup fail if that provider is not successfully registered.
 
 ``ProviderRoutingPolicy`` controls selection after registration, separately
 from construction. Its category mappings, default preference order, and
@@ -112,10 +112,41 @@ Expected Runtime Behavior
 -------------------------
 
 If a request reaches a current PQC Provider FFI entry point, it returns
-``PqcProviderStatusUnsupportedAlgorithm``. The C++ integration maps this to an
-unsupported-algorithm or operation-failed result, depending on the call path.
-Applications must treat either result as a failed operation and must not use an
+``PqcProviderStatusUnsupportedAlgorithm``. The C++ integration maps this to a
+daemon error according to the call path:
+
+.. list-table:: Current FFI failure mapping
+   :header-rows: 1
+   :widths: 45,55
+
+   * - Call path
+     - Daemon result for ``PqcProviderStatusUnsupportedAlgorithm``
+   * - Signature or KEM key generation
+     - ``DaemonErrorCode::kUnsupportedAlgorithm``
+   * - KEM encapsulation or decapsulation
+     - ``DaemonErrorCode::kUnsupportedAlgorithm``
+   * - Public-key export during key generation
+     - ``DaemonErrorCode::kOperationFailed``
+   * - Single-shot SIGN or VERIFY
+     - ``DaemonErrorCode::kAlgorithmExecutionFailed``
+
+Public-key export during key generation is reached only after successful key
+creation, so the current placeholder generation prevents that path from being
+reached. Input validation can reject a request before any FFI call.
+Applications must treat every error as a failed operation and must not use an
 output key, signature, ciphertext, or shared secret.
+
+The SIGN and VERIFY handlers override only the single-shot operations.
+Incremental update and finalization use the base-handler implementations and
+return ``DaemonErrorCode::kUnsupportedOperation``. Streaming signatures are not
+implemented in the current main branch.
+
+``PqcProviderKeyFactory::ImportKey()`` can accept raw ML-DSA or ML-KEM public-key
+bytes of the expected algorithm-specific size. It caches the bytes in a
+``PqcProviderKeyHandler`` without creating a native handle or validating their
+cryptographic correctness. Private-key import is not supported. Verification
+with an imported public key calls ``pqc_provider_verify_public_key()`` and still
+fails at the placeholder FFI boundary.
 
 The placeholder functions do not dereference their input pointers or write to
 output buffers. ``pqc_provider_key_destroy()`` is currently a no-op because no native key
@@ -151,6 +182,6 @@ Run the PQC Provider-specific tests with:
      //score/crypto/src/daemon/provider/score_provider/pqc_provider/tests:pqc_provider_verification_test \
      //score/crypto/src/daemon/provider/score_provider/pqc_provider/tests/integration_tests:pqc_provider_application_integration_test
 
-These tests cover registration, validation, routing, status mapping, and current
-placeholder behavior. They do not demonstrate ML-DSA or ML-KEM cryptographic
-correctness.
+These tests cover provider initialization, handler selection, key validation,
+status mapping, and current placeholder behavior. They do not demonstrate
+ML-DSA or ML-KEM cryptographic correctness.
