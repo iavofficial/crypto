@@ -54,8 +54,8 @@ component. They do not establish implementation or verification coverage.
      - Allocation rationale or remaining gap
    * - :need:`comp_req__pqc_provider__provide_c_abi`
      - :need:`feat_req__crypto__pqc_readiness`
-     - The language boundary enables PQC integration. No feature requirement
-       specifies the C/Rust ABI and compatibility contract explicitly.
+     - The component refines PQC readiness into a language-boundary contract.
+       The feature requirement need not repeat the ABI details.
    * - :need:`comp_req__pqc_provider__stable_status_codes`
      - :need:`feat_req__crypto__error_handling`
      - Fixed status values refine consistent error reporting across the ABI.
@@ -83,14 +83,14 @@ component. They do not establish implementation or verification coverage.
        :need:`feat_req__crypto__sig_verification`;
        :need:`feat_req__crypto__key_generation`;
        :need:`feat_req__crypto__pqc_readiness`
-     - The existing parents justify PQC signatures and key generation. Open:
-       explicit allocation of ML-DSA parameter sets and public-key export.
+     - The component refines signature creation, verification, key generation,
+       and PQC readiness into its ML-DSA operation and public-key contract.
    * - :need:`comp_req__pqc_provider__ml_kem_operations`
      - :need:`feat_req__crypto__key_generation`;
        :need:`feat_req__crypto__pqc_readiness`
-     - The existing parents justify PQC integration and key generation. Open:
-       explicit ML-KEM encapsulation, decapsulation, parameter sets, public-key
-       export, and shared-secret behavior.
+     - The component refines PQC readiness and key generation into an ML-KEM
+       operation contract. Review must confirm this allocation; the absence of
+       matching low-level wording at feature level is not itself a gap.
    * - :need:`comp_req__pqc_provider__pointer_lengths`
      - No matching feature requirement identified.
      - Open: allocate required-pointer and pointer/length validation at the ABI.
@@ -103,12 +103,15 @@ component. They do not establish implementation or verification coverage.
        :need:`feat_req__crypto__error_handling`
      - Operation-specific algorithm selection must report unsupported identifiers.
 
-The three requirements without a matching parent intentionally have no
-``derived_from`` link. The additional gaps listed above also require agreement
-on higher-level requirements; generic PQC readiness does not specify those
-contracts. No new feature requirement is introduced by this documentation PR.
-``REQ_03_01`` remains open for these gaps until the feature owners agree and
-allocate the missing parent requirements.
+The three requirements without an identified parent intentionally have no
+``derived_from`` link. ``REQ_03_01`` remains open for those three allocations
+until review identifies suitable feature parents or explicitly accepts the
+documented gaps for this baseline.
+
+The other nine allocations are proposed refinements of existing feature
+requirements and require content review. A parent need not repeat every ABI
+or algorithm detail of its component requirement. No new feature requirement
+is introduced by this documentation PR.
 
 Functional Requirements
 -----------------------
