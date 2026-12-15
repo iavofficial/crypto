@@ -494,7 +494,7 @@
                   
   <section id="component-architecture-documentation">
 <h1>Component Architecture Documentation<a class="headerlink" href="#component-architecture-documentation" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-4d5e6ecc">
+<div class="need_container docutils container" id="SNCB-1e9ff18f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__pqc_provider_architecture">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -556,10 +556,9 @@ parser derives that value from the adapter metadata.</p>
 required-provider availability. After registration, <code class="docutils literal notranslate"><span class="pre">ProviderManager</span></code> uses
 <code class="docutils literal notranslate"><span class="pre">ProviderRoutingPolicy</span></code> for category defaults, preference order, and
 capability routing. Construction and runtime selection are separate policies.</p>
-<p>The provider and routing skeleton is implemented. The Rust cryptographic entry
-points are placeholders that return <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code>;
-therefore, ML-DSA and ML-KEM operations currently produce no cryptographic
-results.</p>
+<p>The following architecture describes the intended behavior of the complete
+PQC provider. The current implementation status and runtime limitations are
+documented in <a class="reference internal" href="../manuals/index.html#pqc-provider-runtime-status"><span class="std std-ref">Expected Runtime Behavior</span></a>.</p>
 </section>
 <section id="requirements-linked-to-component-architecture">
 <h2>Requirements Linked to Component Architecture<a class="headerlink" href="#requirements-linked-to-component-architecture" title="Link to this heading">#</a></h2>
@@ -644,8 +643,8 @@ operation-handler factory.</p></li>
 requests into calls to the PQC Provider C-compatible interface.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pqc_provider_ffi.h</span></code> and <code class="docutils literal notranslate"><span class="pre">src/ffi.rs</span></code> form the boundary between the C++
 daemon and Rust.</p></li>
-<li><p>The concrete ML-DSA and ML-KEM implementation behind the Rust FFI is not
-connected.</p></li>
+<li><p>The PQC backend provides ML-DSA and ML-KEM cryptographic processing behind
+the Rust FFI.</p></li>
 </ul>
 <p>Design constraints:</p>
 <ul class="simple">
@@ -671,7 +670,7 @@ and algorithm identifiers, and opaque key handles.</p>
 <p>The <a class="reference internal" href="../../../../module/index.html#mod__crypto_module" title="mod__crypto_module"><em class="xref need">Crypto Module (mod__crypto_module)</em></a> includes this component. Its internal
 composition is recorded in <code class="docutils literal notranslate"><span class="pre">consists_of</span></code> below. All component entries belong
 to the platform’s <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/crypto/architecture/index.html#feat__crypto">feat__crypto</a> feature.</p>
-<div class="need_container docutils container" id="SNCB-4ee87970">
+<div class="need_container docutils container" id="SNCB-7fc4a485">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -719,7 +718,7 @@ to the platform’s <a class="external_link reference external" href="https://ec
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-3ecfee6b">
+<div class="need_container docutils container" id="SNCB-397baca6">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_sta table" id="comp_arc_sta__pqc_provider__sv">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -742,14 +741,13 @@ to the platform’s <a class="external_link reference external" href="https://ec
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="#comp__pqc_provider" title="comp_arc_sta__pqc_provider__sv">comp__pqc_provider</a></span></span></div>
-<div class="line">fulfils: <span class="fulfils"><span><a class="reference internal" href="../requirements/requirements.html#comp_req__pqc_provider__opaque_key_handles" title="comp_arc_sta__pqc_provider__sv">comp_req__pqc_provider__opaque_key_handles</a>, <a class="reference internal" href="../requirements/requirements.html#comp_req__pqc_provider__provide_c_abi" title="comp_arc_sta__pqc_provider__sv">comp_req__pqc_provider__provide_c_abi</a>, <a class="reference internal" href="../requirements/requirements.html#comp_req__pqc_provider__stable_algorithm_ids" title="comp_arc_sta__pqc_provider__sv">comp_req__pqc_provider__stable_algorithm_ids</a>, <a class="reference internal" href="../requirements/requirements.html#comp_req__pqc_provider__stable_status_codes" title="comp_arc_sta__pqc_provider__sv">comp_req__pqc_provider__stable_status_codes</a></span></span></div>
 </span></div>
 </div>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
 <tr class="content row-odd"><td class="content" colspan="6"><p class="plantuml" id="needarch-crypto/components/pqc_provider/architecture/component_architecture-0">
-<object data="../../../../_images/plantuml-f00959c6e66989d5824458426440048cd4c9020f.svg" type="image/svg+xml" style="width:1480px;height:118px;background:#FFFFFF;"></object></p>
+<object data="../../../../_images/plantuml-a5c664ef6b2be06d3bac109023965c623c931253.svg" type="image/svg+xml" style="width:1427px;height:118px;background:#FFFFFF;"></object></p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -769,7 +767,7 @@ to the platform’s <a class="external_link reference external" href="https://ec
 </section>
 <section id="dynamic-architecture">
 <h2>Dynamic Architecture<a class="headerlink" href="#dynamic-architecture" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-9a403b3b">
+<div class="need_container docutils container" id="SNCB-8851fab6">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_arc_dyn table" id="comp_arc_dyn__pqc_provider__dv">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -798,15 +796,44 @@ to the platform’s <a class="external_link reference external" href="https://ec
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The crypto daemon requests an operation handler. For SIGN and VERIFY,
-<code class="docutils literal notranslate"><span class="pre">PqcProviderHandlerFactory</span></code> validates that the requested algorithm is a
-supported PQC signature algorithm before creating the corresponding handler.
-KEM requests use the key-management handler, and
-<code class="docutils literal notranslate"><span class="pre">PqcProviderKeyFactory</span></code> validates the KEM algorithm.</p>
-<p>The selected handler translates the request into a call through
-<code class="docutils literal notranslate"><span class="pre">pqc_provider_ffi.h</span></code> to <code class="docutils literal notranslate"><span class="pre">src/ffi.rs</span></code>. The current Rust entry point
-returns <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code> before cryptographic processing
-because no concrete PQC implementation is connected.</p>
+<tr class="content row-odd"><td class="content" colspan="6"><p>This view describes the intended operation flow:</p>
+<ol class="arabic simple">
+<li><p>The daemon requests an operation handler for the selected algorithm.
+<code class="docutils literal notranslate"><span class="pre">PqcProviderHandlerFactory</span></code> validates SIGN and VERIFY algorithm
+descriptors before creating a signature handler. Key-generation and
+KEM requests use the key-management handler and
+<code class="docutils literal notranslate"><span class="pre">PqcProviderKeyFactory</span></code>.</p></li>
+<li><p>The C++ integration checks the bound key’s provider identity, algorithm,
+material kind, and operation permissions. The Rust FFI validates the
+supported algorithm, required pointers, input lengths, and output
+capacities before accessing memory or producing an output. Invalid
+input returns <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusInvalidArgument</span></code>, an unsupported
+algorithm returns <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code>, and
+insufficient capacity returns <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusBufferTooSmall</span></code>.</p></li>
+<li><p>Key generation invokes the selected ML-DSA or ML-KEM backend, exports
+the public key, and transfers ownership of the opaque native handle to
+<code class="docutils literal notranslate"><span class="pre">PqcProviderKeyHandler</span></code>. Failed generation or export releases any
+allocated native resources.</p></li>
+<li><p>SIGN passes the complete message and private key to the ML-DSA backend
+and returns the signature only after checking success and its produced
+length. VERIFY uses either a native handle or imported public-key bytes
+to check the message and signature. A valid signature produces
+<code class="docutils literal notranslate"><span class="pre">PqcProviderStatusOk</span></code>; an invalid signature produces
+<code class="docutils literal notranslate"><span class="pre">PqcProviderStatusVerificationFailed</span></code>. An execution error remains
+distinct from an invalid-signature result.</p></li>
+<li><p>ML-KEM encapsulation uses the public key to produce a ciphertext and
+shared secret. Both output capacities are checked before writing, so
+insufficient capacity cannot produce a partial encapsulation result.
+Decapsulation uses the private key and ciphertext to recover the
+shared secret. The C++ layer validates success and output lengths
+before accepting either operation’s result.</p></li>
+<li><p>When a generated key is no longer needed, its owning key handler calls
+<code class="docutils literal notranslate"><span class="pre">pqc_provider_key_destroy()</span></code> exactly once to release its native
+resources. Operation handlers borrow keys without taking ownership.</p></li>
+</ol>
+<p>This flow specifies the target behavior; it does not state which steps
+are implemented. See <a class="reference internal" href="../manuals/index.html#pqc-provider-runtime-status"><span class="std std-ref">Expected Runtime Behavior</span></a> for the current
+runtime behavior and implementation limitations.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -826,7 +853,7 @@ because no concrete PQC implementation is connected.</p>
 </section>
 <section id="interfaces">
 <h2>Interfaces<a class="headerlink" href="#interfaces" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-d4fea20d">
+<div class="need_container docutils container" id="SNCB-b735e4f1">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_real_arc_int table" id="real_arc_int__pqc_provider__c_abi">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -878,7 +905,7 @@ status and algorithm identifiers and exposes keys through opaque handles.</p></t
 </section>
 <section id="internal-components">
 <h2>Internal Components<a class="headerlink" href="#internal-components" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-72fdd839">
+<div class="need_container docutils container" id="SNCB-4e2b829c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider_backend_adapter">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -925,7 +952,7 @@ provider entry.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-55643be7">
+<div class="need_container docutils container" id="SNCB-a8c924c6">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider_daemon_provider">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -972,7 +999,7 @@ C-compatible interface.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-9bcb586d">
+<div class="need_container docutils container" id="SNCB-44cc1f71">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider_c_abi">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1019,7 +1046,7 @@ Rust boundary.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a6aa0ca8">
+<div class="need_container docutils container" id="SNCB-07129d01">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider_rust_ffi">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1048,9 +1075,9 @@ Rust boundary.</p></td>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>Exports the C-compatible symbols from Rust. Its cryptographic
-entry points currently return <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code>
-without performing cryptographic processing.</p></td>
+<tr class="content row-odd"><td class="content" colspan="6"><p>Exports the C-compatible symbols, validates FFI arguments, manages opaque
+key handles, and translates backend results into stable status values.
+See <a class="reference internal" href="../manuals/index.html#pqc-provider-runtime-status"><span class="std std-ref">Expected Runtime Behavior</span></a> for implemented coverage.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp__pqc_provider_rust_ffi" title="comp__pqc_provider_rust_ffi">comp__pqc_provider_rust_ffi</a></span></span></div>
@@ -1066,11 +1093,11 @@ without performing cryptographic processing.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-9c602979">
+<div class="need_container docutils container" id="SNCB-a8b362a2">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__pqc_provider_pqc_backend">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
-<div class="line"><span><span class="needs_title"><span class="needs_data">Planned PQC Provider PQC Backend</span></span></span></div>
+<div class="line"><span><span class="needs_title"><span class="needs_data">PQC Cryptographic Backend</span></span></span></div>
 </div>
 </td>
 <td class="head_center" colspan="2"><div class="needs_head line-block">
@@ -1095,9 +1122,8 @@ without performing cryptographic processing.</p></td>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>Represents the concrete ML-DSA and ML-KEM implementation expected
-behind the Rust FFI. This backend is not connected in the current
-implementation.</p></td>
+<tr class="content row-odd"><td class="content" colspan="6"><p>Provides the concrete ML-DSA and ML-KEM operations behind the Rust FFI.
+See <a class="reference internal" href="../manuals/index.html#pqc-provider-runtime-status"><span class="std std-ref">Expected Runtime Behavior</span></a> for the current integration status.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp__pqc_provider_pqc_backend" title="comp__pqc_provider_pqc_backend">comp__pqc_provider_pqc_backend</a></span></span></div>

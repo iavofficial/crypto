@@ -490,7 +490,7 @@
 <p class="admonition-title">Note</p>
 <p>Document header</p>
 </div>
-<div class="need_container docutils container" id="SNCB-9c74ccab">
+<div class="need_container docutils container" id="SNCB-3bfb83a3">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__pqc_provider_comp_class">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -555,7 +555,7 @@
 <div class="line">- NE: No Evidence</div>
 </div>
 <div class="pst-scrollable-table-container"><table class="table" id="id1">
-<caption><span class="caption-number">Table 35 </span><span class="caption-text">Determine (P)</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 36 </span><span class="caption-text">Determine (P)</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Id</p></th>
 <th class="head"><p>Indicator for applying process</p></th>
@@ -624,7 +624,7 @@ not verify cryptographic correctness.</p></td>
 <div class="line"><strong>Complexity measure for programming languages: C++ and RUST</strong></div>
 </div>
 <div class="pst-scrollable-table-container"><table class="table" id="id2">
-<caption><span class="caption-number">Table 36 </span><span class="caption-text">Determine (C) for C++ and RUST</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
+<caption><span class="caption-number">Table 37 </span><span class="caption-text">Determine (C) for C++ and RUST</span><a class="headerlink" href="#id2" title="Link to this table">#</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Id</p></th>
 <th class="head"><p>Indicator for high Complexity</p></th>
@@ -653,10 +653,13 @@ their raw-pointer parameters.</p></td>
 </tr>
 <tr class="row-even"><td><p>3</p></td>
 <td><p>Tests exist for the implemented integration behavior</p></td>
-<td><p>Count Rust <code class="docutils literal notranslate"><span class="pre">#[test]</span></code> cases and C++ <code class="docutils literal notranslate"><span class="pre">TEST</span></code> cases; review their scope.</p></td>
+<td><p>Review the Rust FFI and C++ provider/integration test targets listed in
+<a class="reference internal" href="manuals/index.html#pqc-provider-test-targets"><span class="std std-ref">Developer Verification</span></a>, including fixture and parameterized tests.</p></td>
 <td><p>NH</p></td>
-<td><p>47 tests: 2 Rust FFI tests and 45 C++ provider/integration tests. They
-cover the skeleton but not cryptographic correctness.</p></td>
+<td><p>The referenced targets cover provider initialization, handler selection,
+key validation, status mapping, and placeholder behavior. They do not
+establish cryptographic correctness. The targets remain the reference
+as test cases are added; no fixed test-case count is maintained here.</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
 <td><p>High amount of public function interfaces</p></td>

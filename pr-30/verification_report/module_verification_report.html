@@ -466,7 +466,7 @@
                   
   <section id="verification-report">
 <h1>Verification Report<a class="headerlink" href="#verification-report" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-f6fe1e37">
+<div class="need_container docutils container" id="SNCB-8b69378b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_mod_ver_report table" id="mod_vrep__crypto__report">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -601,6 +601,11 @@ p.rubric.safety-class-heading.safety-qm { background: #6c757d; }
 </thead>
 <tbody>
 <tr class="need row-even" data-need-id="comp__crypto"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/crypto/architecture/index.html#comp__crypto">comp__crypto</a></p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_security"><p>YES</p></td>
+<td class="needs_status"><p>valid</p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp__pqc_provider"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/architecture/component_architecture.html#comp__pqc_provider">comp__pqc_provider</a></p></td>
 <td class="needs_safety"><p>QM</p></td>
 <td class="needs_security"><p>YES</p></td>
 <td class="needs_status"><p>valid</p></td>
@@ -825,6 +830,399 @@ this component. A dash (<code class="docutils literal notranslate"><span class="
 </div>
 </details></section>
 </section>
+<section id="pqc-provider">
+<span id="comp-pqc-provider"></span><h3>PQC Provider<a class="headerlink" href="#pqc-provider" title="Link to this heading">#</a></h3>
+<hr style="border-top: 2px solid #333333; margin: 0.5em 0 1.5em 0;"><section id="id3">
+<h4>Component Requirements<a class="headerlink" href="#id3" title="Link to this heading">#</a></h4>
+<section id="id4">
+<h5>Statistics<a class="headerlink" href="#id4" title="Link to this heading">#</a></h5>
+<div class="chart-legend"><span class="chart-legend-group"><span class="chart-legend-head">Status ASIL B</span><span title="agreed and formally inspected"><span class="chart-legend-dot" style="background: #37a12d;"></span>valid_inspected</span><span title="agreed, formal inspection still outstanding"><span class="chart-legend-dot" style="background: #f5c518;"></span>valid</span><span title="not agreed; metamodel checks are skipped"><span class="chart-legend-dot" style="background: #ca2828;"></span>invalid</span></span><span class="chart-legend-group"><span class="chart-legend-head">Status QM</span><span title="agreed; QM needs are not formally inspected, so this is their final state (valid_inspected counts here too)"><span class="chart-legend-dot" style="background: #37a12d;"></span>valid</span><span title="not agreed; metamodel checks are skipped"><span class="chart-legend-dot" style="background: #ca2828;"></span>invalid</span></span><span class="chart-legend-group"><span class="chart-legend-head">Test coverage</span><span title="at least one test fully verifies the need"><span class="chart-legend-dot" style="background: #37a12d;"></span>fully</span><span title="only partially verifying tests"><span class="chart-legend-dot" style="background: #f0a500;"></span>partially</span><span title="no verifying test at all"><span class="chart-legend-dot" style="background: #ca2828;"></span>not covered</span></span></div><details class="chart-legend-details"><summary>What the colours mean</summary><p><span class="chart-legend-head">Status ASIL B</span><br><span class="chart-legend-dot" style="background: #37a12d;"></span><code>valid_inspected</code> — agreed and formally inspected<br><span class="chart-legend-dot" style="background: #f5c518;"></span><code>valid</code> — agreed, formal inspection still outstanding<br><span class="chart-legend-dot" style="background: #ca2828;"></span><code>invalid</code> — not agreed; metamodel checks are skipped</p><p><span class="chart-legend-head">Status QM</span><br><span class="chart-legend-dot" style="background: #37a12d;"></span><code>valid</code> — agreed; QM needs are not formally inspected, so this is their final state (valid_inspected counts here too)<br><span class="chart-legend-dot" style="background: #ca2828;"></span><code>invalid</code> — not agreed; metamodel checks are skipped</p><p><span class="chart-legend-head">Test coverage</span><br><span class="chart-legend-dot" style="background: #37a12d;"></span><code>fully</code> — at least one test fully verifies the need<br><span class="chart-legend-dot" style="background: #f0a500;"></span><code>partially</code> — only partially verifying tests<br><span class="chart-legend-dot" style="background: #ca2828;"></span><code>not covered</code> — no verifying test at all</p></details><div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-4 sd-g-xs-4 sd-g-sm-4 sd-g-md-4 sd-g-lg-4 safety-pair docutils">
+<div class="sd-col sd-d-flex-column docutils">
+<p class="safety-class-heading safety-asil-b rubric">ASIL B — Requirements</p>
+<div class="empty-chart">no ASIL B requirements</div></div>
+<div class="sd-col sd-d-flex-column docutils">
+<p class="safety-class-heading safety-qm rubric">QM — Requirements</p>
+<img alt="PQC Provider Requirements (QM) — Status: valid 9, invalid 0; Test Coverage: fully covered 0, partially covered 0, not covered 9" class="score-report-bars" src="../_images/score_report_bars_5a9e13dcac.svg" />
+</div>
+</div>
+</div>
+</section>
+<section id="id5">
+<h5>Traceability<a class="headerlink" href="#id5" title="Link to this heading">#</a></h5>
+<p>The following table lists all requirements of this component together with their
+verification status and the tests that (fully or partially) verify them:</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3 sd-fade-in">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Show requirements table</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-13">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-13-table_node">
+<colgroup>
+<col style="width: 13.0%" />
+<col style="width: 22.0%" />
+<col style="width: 8.0%" />
+<col style="width: 10.0%" />
+<col style="width: 47.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+<th class="head needs_col_title" data-col="title" scope="col"><p>Title</p></th>
+<th class="head needs_col_safety" data-col="safety" scope="col"><p>Safety</p></th>
+<th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+<th class="head needs_col_testlink" data-col="testlink" scope="col"><p>Testlink</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="comp_req__pqc_provider__algorithm_ids"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__algorithm_ids">comp_req__pqc_provider__algorithm_ids</a></p></td>
+<td class="needs_title"><p>Reject unsupported algorithm identifiers</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp_req__pqc_provider__key_handle_lifecycle"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__key_handle_lifecycle">comp_req__pqc_provider__key_handle_lifecycle</a></p></td>
+<td class="needs_title"><p>Release resources when destroying a key</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-even" data-need-id="comp_req__pqc_provider__ml_dsa_operations"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__ml_dsa_operations">comp_req__pqc_provider__ml_dsa_operations</a></p></td>
+<td class="needs_title"><p>Provide ML-DSA signature operations</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp_req__pqc_provider__ml_kem_operations"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__ml_kem_operations">comp_req__pqc_provider__ml_kem_operations</a></p></td>
+<td class="needs_title"><p>Provide ML-KEM operations</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-even" data-need-id="comp_req__pqc_provider__opaque_key_handles"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__opaque_key_handles">comp_req__pqc_provider__opaque_key_handles</a></p></td>
+<td class="needs_title"><p>Keep key handles opaque</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp_req__pqc_provider__provide_c_abi"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__provide_c_abi">comp_req__pqc_provider__provide_c_abi</a></p></td>
+<td class="needs_title"><p>Provide a C-compatible interface</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-even" data-need-id="comp_req__pqc_provider__stable_algorithm_ids"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__stable_algorithm_ids">comp_req__pqc_provider__stable_algorithm_ids</a></p></td>
+<td class="needs_title"><p>Preserve algorithm identifier values</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp_req__pqc_provider__stable_status_codes"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__stable_status_codes">comp_req__pqc_provider__stable_status_codes</a></p></td>
+<td class="needs_title"><p>Preserve status code values</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+<tr class="need row-even" data-need-id="comp_req__pqc_provider__verification_outcomes"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/requirements.html#comp_req__pqc_provider__verification_outcomes">comp_req__pqc_provider__verification_outcomes</a></p></td>
+<td class="needs_title"><p>Distinguish signature verification outcomes</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_testlink"><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="id6">
+<h4>Component Architecture<a class="headerlink" href="#id6" title="Link to this heading">#</a></h4>
+<section id="id7">
+<h5>Statistics<a class="headerlink" href="#id7" title="Link to this heading">#</a></h5>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-4 sd-g-xs-4 sd-g-sm-4 sd-g-md-4 sd-g-lg-4 safety-pair docutils">
+<div class="sd-col sd-d-flex-column docutils">
+<p class="safety-class-heading safety-asil-b rubric">ASIL B — Architecture Elements</p>
+<div class="empty-chart">no ASIL B architecture elements</div></div>
+<div class="sd-col sd-d-flex-column docutils">
+<p class="safety-class-heading safety-qm rubric">QM — Architecture Elements</p>
+<img alt="PQC Provider Architecture Elements (QM) — Status: valid 2, invalid 0; Test Coverage: fully covered 0, partially covered 0, not covered 2" class="score-report-bars" src="../_images/score_report_bars_5f4ad7c58b.svg" />
+</div>
+</div>
+</div>
+</section>
+<section id="id8">
+<h5>Traceability<a class="headerlink" href="#id8" title="Link to this heading">#</a></h5>
+<p>The following table lists the architectural elements of this component
+together with their inspection status. Elements that have been formally
+inspected carry the <code class="docutils literal notranslate"><span class="pre">valid_inspected</span></code> status; elements with another
+status have not yet been inspected.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3 sd-fade-in">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Show architectural elements table</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-14">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-14-table_node">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 30.0%" />
+<col style="width: 10.0%" />
+<col style="width: 15.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+<th class="head needs_col_title" data-col="title" scope="col"><p>Title</p></th>
+<th class="head needs_col_safety" data-col="safety" scope="col"><p>Safety</p></th>
+<th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+<th class="head needs_col_tags" data-col="tags" scope="col"><p>Tags</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="comp_arc_dyn__pqc_provider__dv"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/architecture/component_architecture.html#comp_arc_dyn__pqc_provider__dv">comp_arc_dyn__pqc_provider__dv</a></p></td>
+<td class="needs_title"><p>PQC Provider Dynamic View</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_tags"><p></p></td>
+</tr>
+<tr class="need row-odd" data-need-id="comp_arc_sta__pqc_provider__sv"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/architecture/component_architecture.html#comp_arc_sta__pqc_provider__sv">comp_arc_sta__pqc_provider__sv</a></p></td>
+<td class="needs_title"><p>PQC Provider Static View</p></td>
+<td class="needs_safety"><p>QM</p></td>
+<td class="needs_status"><p>valid</p></td>
+<td class="needs_tags"><p></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</details></section>
+</section>
+<section id="id9">
+<h4>Code Coverage<a class="headerlink" href="#id9" title="Link to this heading">#</a></h4>
+<div class="score-coverage-report docutils container">
+<p>No coverage data available for this component.</p>
+</div>
+</section>
+<section id="id10">
+<h4>Static Code Analysis<a class="headerlink" href="#id10" title="Link to this heading">#</a></h4>
+<p>Open findings of the static analysis tools (SARIF), assigned to this component
+by its source files and classified as critical, high, medium or low.</p>
+<div class="score-static-analysis-report docutils container">
+<p>No static analysis data available for this module.</p>
+</div>
+</section>
+<section id="id11">
+<h4>Verification &amp; Safety Analysis Documents<a class="headerlink" href="#id11" title="Link to this heading">#</a></h4>
+<p>Presence of the standard verification and safety analysis work products for
+this component. A dash (<code class="docutils literal notranslate"><span class="pre">—</span></code>) means the corresponding document is missing.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3 sd-fade-in">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Show work products table</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="pst-scrollable-table-container"><table class="wp-doc-table table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Work Product</p></th>
+<th class="head"><p>Kind</p></th>
+<th class="head"><p>Realized by</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/requirements_engineering/requirements_workproducts.html#wp__requirements_inspect">wp__requirements_inspect</a></p></td>
+<td><p>Requirements Inspection</p></td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-15">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-15-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_req_inspection"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/requirements/chklst_req_inspection.html#doc__pqc_provider_req_inspection">doc__pqc_provider_req_inspection</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-16">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-16-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_req_inspection"><td class="needs_status"><p>draft</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/architecture_design/architecture_workproducts.html#wp__sw_arch_verification">wp__sw_arch_verification</a></p></td>
+<td><p>Architecture Inspection</p></td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-17">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-17-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_arc_inspection"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/architecture/chklst_arc_inspection.html#doc__pqc_provider_arc_inspection">doc__pqc_provider_arc_inspection</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-18">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-18-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_arc_inspection"><td class="needs_status"><p>draft</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/implementation/implementation_workproducts.html#wp__sw_implementation_inspection">wp__sw_implementation_inspection</a></p></td>
+<td><p>Implementation Inspection</p></td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-19">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-19-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_impl_inspection"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/detailed_design/chklst_impl_inspection.html#doc__pqc_provider_impl_inspection">doc__pqc_provider_impl_inspection</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-20">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-20-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_impl_inspection"><td class="needs_status"><p>draft</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/safety_analysis/safety_analysis_workproducts.html#wp__sw_component_dfa">wp__sw_component_dfa</a></p></td>
+<td><p>DFA</p></td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-21">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-21-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_dfa"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/safety_analysis/dfa.html#doc__pqc_provider_dfa">doc__pqc_provider_dfa</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-22">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-22-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_dfa"><td class="needs_status"><p>draft</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/safety_analysis/safety_analysis_workproducts.html#wp__sw_component_fmea">wp__sw_component_fmea</a></p></td>
+<td><p>FMEA</p></td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-23">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-23-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_id" data-col="id" scope="col"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_fmea"><td class="needs_id"><p><a class="reference internal" href="../crypto/components/pqc_provider/safety_analysis/fmea.html#doc__pqc_provider_fmea">doc__pqc_provider_fmea</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+<td><div class="needstable_wrapper docutils container" id="needtable-verification_report/module_verification_report-24">
+<div class="pst-scrollable-table-container"><table class="NEEDS_TABLE table" id="needtable-verification_report/module_verification_report-24-table_node">
+<colgroup>
+<col style="width: 100.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head needs_col_status" data-col="status" scope="col"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="need row-even" data-need-id="doc__pqc_provider_fmea"><td class="needs_status"><p>draft</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</details></section>
+</section>
 </section>
 </section>
 
@@ -891,6 +1289,22 @@ this component. A dash (<code class="docutils literal notranslate"><span class="
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#code-coverage">Code Coverage</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#static-code-analysis">Static Code Analysis</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#verification-safety-analysis-documents">Verification &amp; Safety Analysis Documents</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pqc-provider">PQC Provider</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Component Requirements</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Statistics</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Traceability</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Component Architecture</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Statistics</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Traceability</a></li>
+</ul>
+</li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Code Coverage</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Static Code Analysis</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Verification &amp; Safety Analysis Documents</a></li>
 </ul>
 </li>
 </ul>
