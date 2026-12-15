@@ -108,6 +108,8 @@ The C declarations are provided by
 from ``//score/pqc_provider:pqc_provider_staticlib``. The daemon provider target
 depends on both targets.
 
+.. _pqc_provider_runtime_status:
+
 Expected Runtime Behavior
 -------------------------
 
@@ -168,6 +170,8 @@ Code that integrates directly with ``pqc_provider_ffi.h`` shall:
 
 These rules describe the stable interface contract intended for the future
 backend as well as the C++ integration code.
+
+.. _pqc_provider_test_targets:
 
 Developer Verification
 ----------------------

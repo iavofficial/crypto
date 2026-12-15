@@ -46,10 +46,9 @@ required-provider availability. After registration, ``ProviderManager`` uses
 ``ProviderRoutingPolicy`` for category defaults, preference order, and
 capability routing. Construction and runtime selection are separate policies.
 
-The provider and routing skeleton is implemented. The Rust cryptographic entry
-points are placeholders that return ``PqcProviderStatusUnsupportedAlgorithm``;
-therefore, ML-DSA and ML-KEM operations currently produce no cryptographic
-results.
+The following architecture describes the intended behavior of the complete
+PQC provider. The current implementation status and runtime limitations are
+documented in :ref:`pqc_provider_runtime_status`.
 
 Requirements Linked to Component Architecture
 ---------------------------------------------
@@ -75,8 +74,8 @@ The integration contains the following architectural elements:
   requests into calls to the PQC Provider C-compatible interface.
 - ``pqc_provider_ffi.h`` and ``src/ffi.rs`` form the boundary between the C++
   daemon and Rust.
-- The concrete ML-DSA and ML-KEM implementation behind the Rust FFI is not
-  connected.
+- The PQC backend provides ML-DSA and ML-KEM cryptographic processing behind
+  the Rust FFI.
 
 Design constraints:
 
@@ -125,10 +124,7 @@ to the platform's :need:`feat__crypto` feature.
    :safety: QM
    :status: valid
    :belongs_to: comp__pqc_provider
-   :fulfils: comp_req__pqc_provider__provide_c_abi,
-      comp_req__pqc_provider__stable_status_codes,
-      comp_req__pqc_provider__stable_algorithm_ids,
-      comp_req__pqc_provider__opaque_key_handles
+
 
    .. needarch::
       :scale: 50
@@ -155,16 +151,44 @@ Dynamic Architecture
       comp_req__pqc_provider__verification_outcomes,
       comp_req__pqc_provider__key_handle_lifecycle
 
-   The crypto daemon requests an operation handler. For SIGN and VERIFY,
-   ``PqcProviderHandlerFactory`` validates that the requested algorithm is a
-   supported PQC signature algorithm before creating the corresponding handler.
-   KEM requests use the key-management handler, and
-   ``PqcProviderKeyFactory`` validates the KEM algorithm.
+   This view describes the intended operation flow:
 
-   The selected handler translates the request into a call through
-   ``pqc_provider_ffi.h`` to ``src/ffi.rs``. The current Rust entry point
-   returns ``PqcProviderStatusUnsupportedAlgorithm`` before cryptographic processing
-   because no concrete PQC implementation is connected.
+   1. The daemon requests an operation handler for the selected algorithm.
+      ``PqcProviderHandlerFactory`` validates SIGN and VERIFY algorithm
+      descriptors before creating a signature handler. Key-generation and
+      KEM requests use the key-management handler and
+      ``PqcProviderKeyFactory``.
+   2. The C++ integration checks the bound key's provider identity, algorithm,
+      material kind, and operation permissions. The Rust FFI validates the
+      supported algorithm, required pointers, input lengths, and output
+      capacities before accessing memory or producing an output. Invalid
+      input returns ``PqcProviderStatusInvalidArgument``, an unsupported
+      algorithm returns ``PqcProviderStatusUnsupportedAlgorithm``, and
+      insufficient capacity returns ``PqcProviderStatusBufferTooSmall``.
+   3. Key generation invokes the selected ML-DSA or ML-KEM backend, exports
+      the public key, and transfers ownership of the opaque native handle to
+      ``PqcProviderKeyHandler``. Failed generation or export releases any
+      allocated native resources.
+   4. SIGN passes the complete message and private key to the ML-DSA backend
+      and returns the signature only after checking success and its produced
+      length. VERIFY uses either a native handle or imported public-key bytes
+      to check the message and signature. A valid signature produces
+      ``PqcProviderStatusOk``; an invalid signature produces
+      ``PqcProviderStatusVerificationFailed``. An execution error remains
+      distinct from an invalid-signature result.
+   5. ML-KEM encapsulation uses the public key to produce a ciphertext and
+      shared secret. Both output capacities are checked before writing, so
+      insufficient capacity cannot produce a partial encapsulation result.
+      Decapsulation uses the private key and ciphertext to recover the
+      shared secret. The C++ layer validates success and output lengths
+      before accepting either operation's result.
+   6. When a generated key is no longer needed, its owning key handler calls
+      ``pqc_provider_key_destroy()`` exactly once to release its native
+      resources. Operation handlers borrow keys without taking ownership.
+
+   This flow specifies the target behavior; it does not state which steps
+   are implemented. See :ref:`pqc_provider_runtime_status` for the current
+   runtime behavior and implementation limitations.
 
 Interfaces
 ----------
@@ -234,11 +258,11 @@ Internal Components
    :status: valid
    :belongs_to: feat__crypto
 
-   Exports the C-compatible symbols from Rust. Its cryptographic
-   entry points currently return ``PqcProviderStatusUnsupportedAlgorithm``
-   without performing cryptographic processing.
+   Exports the C-compatible symbols, validates FFI arguments, manages opaque
+   key handles, and translates backend results into stable status values.
+   See :ref:`pqc_provider_runtime_status` for implemented coverage.
 
-.. comp:: Planned PQC Provider PQC Backend
+.. comp:: PQC Cryptographic Backend
    :id: comp__pqc_provider_pqc_backend
    :version: 1
    :security: YES
@@ -246,6 +270,5 @@ Internal Components
    :status: valid
    :belongs_to: feat__crypto
 
-   Represents the concrete ML-DSA and ML-KEM implementation expected
-   behind the Rust FFI. This backend is not connected in the current
-   implementation.
+   Provides the concrete ML-DSA and ML-KEM operations behind the Rust FFI.
+   See :ref:`pqc_provider_runtime_status` for the current integration status.

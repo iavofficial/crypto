@@ -42,6 +42,11 @@ As described in the concept :need:`doc_concept__wp_inspections` the following "i
 
 Current state: formal requirement inspection not executed yet.
 
+For ``REQ_03_01``, existing parent links and their allocation rationale are
+documented in :ref:`pqc_provider_parent_traceability`. Missing parent
+requirements and incomplete allocations remain open; the checklist item cannot
+be marked as passed for the complete component requirement set yet.
+
 Checklist
 ---------
 

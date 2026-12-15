@@ -36,6 +36,80 @@ It records current implementation limitations separately from required
 behavior. Provider registration and request routing within the crypto
 daemon are outside the scope of this component requirements document.
 
+.. _pqc_provider_parent_traceability:
+
+Parent Requirement Traceability
+-------------------------------
+
+The ``derived_from`` links below refer to existing version-1 requirements of
+:need:`feat__crypto`. They identify the higher-level intent refined by this
+component. They do not establish implementation or verification coverage.
+
+.. list-table:: Parent allocation and remaining gaps
+   :header-rows: 1
+   :widths: 30,35,35
+
+   * - Component requirement
+     - Existing parent intent
+     - Allocation rationale or remaining gap
+   * - :need:`comp_req__pqc_provider__provide_c_abi`
+     - :need:`feat_req__crypto__pqc_readiness`
+     - The language boundary enables PQC integration. No feature requirement
+       specifies the C/Rust ABI and compatibility contract explicitly.
+   * - :need:`comp_req__pqc_provider__stable_status_codes`
+     - :need:`feat_req__crypto__error_handling`
+     - Fixed status values refine consistent error reporting across the ABI.
+   * - :need:`comp_req__pqc_provider__stable_algorithm_ids`
+     - :need:`feat_req__crypto__algo_naming`;
+       :need:`feat_req__crypto__flexible_api`
+     - Shared identifiers preserve an unambiguous algorithm selection across
+       the C++ and Rust boundary.
+   * - :need:`comp_req__pqc_provider__opaque_key_handles`
+     - :need:`feat_req__crypto__no_key_exposure`
+     - Opaque handles keep the native key representation hidden from callers.
+   * - :need:`comp_req__pqc_provider__protect_outputs`
+     - No matching feature requirement identified.
+     - Open: allocate the no-overflow and no-truncated-output contract.
+   * - :need:`comp_req__pqc_provider__key_handle_lifecycle`
+     - :need:`feat_req__crypto__api_lifecycle`;
+       :need:`feat_req__crypto__key_deletion`
+     - Handle destruction refines resource release and key deletion.
+   * - :need:`comp_req__pqc_provider__verification_outcomes`
+     - :need:`feat_req__crypto__sig_verification`;
+       :need:`feat_req__crypto__error_handling`
+     - Signature validity is distinguished from failure to execute verification.
+   * - :need:`comp_req__pqc_provider__ml_dsa_operations`
+     - :need:`feat_req__crypto__sig_creation`;
+       :need:`feat_req__crypto__sig_verification`;
+       :need:`feat_req__crypto__key_generation`;
+       :need:`feat_req__crypto__pqc_readiness`
+     - The existing parents justify PQC signatures and key generation. Open:
+       explicit allocation of ML-DSA parameter sets and public-key export.
+   * - :need:`comp_req__pqc_provider__ml_kem_operations`
+     - :need:`feat_req__crypto__key_generation`;
+       :need:`feat_req__crypto__pqc_readiness`
+     - The existing parents justify PQC integration and key generation. Open:
+       explicit ML-KEM encapsulation, decapsulation, parameter sets, public-key
+       export, and shared-secret behavior.
+   * - :need:`comp_req__pqc_provider__pointer_lengths`
+     - No matching feature requirement identified.
+     - Open: allocate required-pointer and pointer/length validation at the ABI.
+   * - :need:`comp_req__pqc_provider__kem_output_buffers`
+     - No matching feature requirement identified.
+     - Open: allocate validation of both encapsulation output buffers before
+       writing either result.
+   * - :need:`comp_req__pqc_provider__algorithm_ids`
+     - :need:`feat_req__crypto__flexible_api`;
+       :need:`feat_req__crypto__error_handling`
+     - Operation-specific algorithm selection must report unsupported identifiers.
+
+The three requirements without a matching parent intentionally have no
+``derived_from`` link. The additional gaps listed above also require agreement
+on higher-level requirements; generic PQC readiness does not specify those
+contracts. No new feature requirement is introduced by this documentation PR.
+``REQ_03_01`` remains open for these gaps until the feature owners agree and
+allocate the missing parent requirements.
+
 Functional Requirements
 -----------------------
 
@@ -46,6 +120,7 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__pqc_readiness[version==1]
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall expose the functions declared in
@@ -60,6 +135,7 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__error_handling[version==1]
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall use identical status code names
@@ -80,6 +156,8 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__algo_naming[version==1],
+      feat_req__crypto__flexible_api[version==1]
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall use identical algorithm identifier
@@ -100,6 +178,7 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__no_key_exposure[version==1]
    :satisfied_by: comp__pqc_provider
 
    The PQC Provider component shall represent keys at the C-compatible
@@ -132,6 +211,8 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__api_lifecycle[version==1],
+      feat_req__crypto__key_deletion[version==1]
    :satisfied_by: comp__pqc_provider
 
    For a valid key handle returned by successful key generation,
@@ -145,6 +226,8 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__sig_verification[version==1],
+      feat_req__crypto__error_handling[version==1]
    :satisfied_by: comp__pqc_provider
 
    When signature verification completes, ``pqc_provider_verify()`` and
@@ -165,6 +248,10 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__sig_creation[version==1],
+      feat_req__crypto__sig_verification[version==1],
+      feat_req__crypto__key_generation[version==1],
+      feat_req__crypto__pqc_readiness[version==1]
    :satisfied_by: comp__pqc_provider
 
    For supported ML-DSA algorithm identifiers, the PQC Provider
@@ -179,6 +266,8 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__key_generation[version==1],
+      feat_req__crypto__pqc_readiness[version==1]
    :satisfied_by: comp__pqc_provider
 
    For supported ML-KEM algorithm identifiers, the PQC Provider
@@ -227,6 +316,8 @@ Functional Requirements
    :security: YES
    :safety: QM
    :status: valid
+   :derived_from: feat_req__crypto__flexible_api[version==1],
+      feat_req__crypto__error_handling[version==1]
    :satisfied_by: comp__pqc_provider
 
    Each operation that accepts an algorithm identifier shall verify

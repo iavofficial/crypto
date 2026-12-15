@@ -136,10 +136,13 @@ Step 2: Determine (C): the uncertainty of finding systematic faults based on the
 
     * - 3
       - Tests exist for the implemented integration behavior
-      - Count Rust ``#[test]`` cases and C++ ``TEST`` cases; review their scope.
+      - Review the Rust FFI and C++ provider/integration test targets listed in
+        :ref:`pqc_provider_test_targets`, including fixture and parameterized tests.
       - NH
-      - 47 tests: 2 Rust FFI tests and 45 C++ provider/integration tests. They
-        cover the skeleton but not cryptographic correctness.
+      - The referenced targets cover provider initialization, handler selection,
+        key validation, status mapping, and placeholder behavior. They do not
+        establish cryptographic correctness. The targets remain the reference
+        as test cases are added; no fixed test-case count is maintained here.
 
     * - 4
       - High amount of public function interfaces
