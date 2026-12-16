@@ -61,7 +61,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'crypto/components/crypto/ipc/message_passing_adapter/architecture/design_decisions';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
-        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/inc_security_crypto/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/crypto/versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = '';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
@@ -518,7 +518,7 @@
                   
   <section id="design-decisions">
 <h1>Design Decisions<a class="headerlink" href="#design-decisions" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-2150a7a4">
+<div class="need_container docutils container" id="SNCB-24f52e7e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_dec_rec table" id="dec_rec__crypto__send_notify_ipc_interaction">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -687,7 +687,7 @@ client thread out of the IPC library’s blocking path, enables an explicit
 application timeout, and preserves one connection per client process. A
 negative <code class="docutils literal notranslate"><span class="pre">Notify</span></code> communicates server-side submission failure when the
 request ID is available.</p>
-<div class="need_container docutils container" id="SNCB-6681a1bc">
+<div class="need_container docutils container" id="SNCB-608da57c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_dec_rec table" id="dec_rec__crypto__ipc_request_work_admission">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -766,7 +766,7 @@ whether capacity is configurable, and what happens when the queue fills. It
 would also complicate the ASIL operation-timeout behavior and require a policy
 for the delay between retries. A queue cannot eliminate overload rejection:
 once full, the daemon still needs to return <code class="docutils literal notranslate"><span class="pre">kProviderBusy</span></code>.</p>
-<div class="need_container docutils container" id="SNCB-5cd2a4cd">
+<div class="need_container docutils container" id="SNCB-546ecca7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_dec_rec table" id="dec_rec__crypto__ipc_fixed_worker_executor">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -944,7 +944,7 @@ together, at the cost of owning their synchronization.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/iavofficial/inc_security_crypto/edit/main/score/crypto/src/ipc/message_passing_adapter/docs/architecture/design_decisions.rst">
+    <a href="https://github.com/iavofficial/crypto/edit/main/score/crypto/src/ipc/message_passing_adapter/docs/architecture/design_decisions.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

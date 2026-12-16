@@ -61,7 +61,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'crypto/components/crypto/daemon/mediator/architecture/component_architecture';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
-        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/inc_security_crypto/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/crypto/versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = '';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
@@ -509,7 +509,7 @@
                   
   <section id="mediator-architecture">
 <h1>Mediator Architecture<a class="headerlink" href="#mediator-architecture" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-0a834254">
+<div class="need_container docutils container" id="SNCB-018e9005">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__crypto_mediator_architecture">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -576,12 +576,13 @@ the client’s connection.</p></li>
 <li><p><strong>Resource resolution</strong> — session-level lookup of a named resource to a data
 node, through the resolver registered for its resource type.</p></li>
 <li><p><strong>Mediator queries</strong> — operations that need no context, such as reading a
-resource’s metadata, served by the query registered for their operation code.</p></li>
+resource’s metadata or the providers’ capabilities, served by the query
+registered for their operation code.</p></li>
 <li><p><strong>Forwarding</strong> — an operation addressed to an existing context is delivered to
 that context’s handler.</p></li>
 </ul>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-e84df1aa8a35bfbddec2e55eedde51266f59ce04.svg" type="image/svg+xml" style="width:1342px;height:617px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-4a178cf24d8475cba69b925a958cbdf81912bb4d.svg" type="image/svg+xml" style="width:1342px;height:617px;background:#FFFFFF;"></object></p>
 </section>
 <section id="request-processing">
 <h2>Request processing<a class="headerlink" href="#request-processing" title="Link to this heading">#</a></h2>
@@ -693,7 +694,7 @@ context-creation entry point only sequences them.</p>
 <h2>Static decomposition<a class="headerlink" href="#static-decomposition" title="Link to this heading">#</a></h2>
 <p>The composition diagram shows the implementation units and what each depends on.</p>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-486756303d320ff8a20555f8f13b06b772e6ab12.svg" type="image/svg+xml" style="width:1880px;height:1120px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-2adc4c1f93c2701302a02e7c82696f6bd0c3bf7c.svg" type="image/svg+xml" style="width:2174px;height:1120px;background:#FFFFFF;"></object></p>
 </section>
 <section id="responsibilities-that-stay-out-of-each-step">
 <h2>Responsibilities that stay out of each step<a class="headerlink" href="#responsibilities-that-stay-out-of-each-step" title="Link to this heading">#</a></h2>
@@ -813,7 +814,7 @@ consume the typed request unchanged.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/iavofficial/inc_security_crypto/edit/main/score/crypto/src/daemon/mediator/docs/architecture/component_architecture.rst">
+    <a href="https://github.com/iavofficial/crypto/edit/main/score/crypto/src/daemon/mediator/docs/architecture/component_architecture.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

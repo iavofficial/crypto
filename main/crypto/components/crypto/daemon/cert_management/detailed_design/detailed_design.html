@@ -61,7 +61,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'crypto/components/crypto/daemon/cert_management/detailed_design/detailed_design';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
-        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/inc_security_crypto/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://iavofficial.github.io/crypto/versions.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = '';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
@@ -509,7 +509,7 @@
                   
   <section id="certificate-management-detailed-design">
 <h1>Certificate Management Detailed Design<a class="headerlink" href="#certificate-management-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-7a49b02e">
+<div class="need_container docutils container" id="SNCB-26fc4b53">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__crypto_cert_management_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -607,7 +607,7 @@ are cross-referenced where they share a flow.</p>
 <section id="loading-a-certificate-from-a-slot">
 <span id="cert-management-load-certificate"></span><h3>Loading a certificate from a slot<a class="headerlink" href="#loading-a-certificate-from-a-slot" title="Link to this heading">#</a></h3>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-5eed75244bae5345481dd7af234cba52cef93cae.svg" type="image/svg+xml" style="width:1897px;height:947px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-4f2829459d0a7eb72f6cc02df62f9b544543e2e7.svg" type="image/svg+xml" style="width:1897px;height:947px;background:#FFFFFF;"></object></p>
 </section>
 <section id="writing-a-certificate-slot">
 <span id="cert-management-write-certificate-slot"></span><h3>Writing a certificate slot<a class="headerlink" href="#writing-a-certificate-slot" title="Link to this heading">#</a></h3>
@@ -615,7 +615,7 @@ are cross-referenced where they share a flow.</p>
 updates use the separate refresh path described in
 <a class="reference internal" href="#cert-management-import-crl"><span class="std std-ref">Importing a CRL</span></a>.</p>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-df04be9da5ec3badc617d3beca429af434c83c4d.svg" type="image/svg+xml" style="width:2578px;height:1256px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-fe5157288f529f72fb74ada016e7b7579c9bd44a.svg" type="image/svg+xml" style="width:2578px;height:1256px;background:#FFFFFF;"></object></p>
 </section>
 <section id="importing-a-crl">
 <span id="cert-management-import-crl"></span><h3>Importing a CRL<a class="headerlink" href="#importing-a-crl" title="Link to this heading">#</a></h3>
@@ -629,7 +629,7 @@ with <code class="docutils literal notranslate"><span class="pre">kResourceBusy<
 own certificate writes advance the slot’s certificate revision, and the member
 CRL is compared and stored under the trust store’s mutex.</p>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-d74723609aca735c0ad740354720ab3e54aad49c.svg" type="image/svg+xml" style="width:2151px;height:1331px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-70e4c9a07166fd0ac2424a36067ee075dd188c09.svg" type="image/svg+xml" style="width:2151px;height:1331px;background:#FFFFFF;"></object></p>
 </section>
 <section id="adding-a-certificate-to-a-trust-store">
 <span id="cert-management-add-trust-store-certificate"></span><h3>Adding a certificate to a trust store<a class="headerlink" href="#adding-a-certificate-to-a-trust-store" title="Link to this heading">#</a></h3>
@@ -639,7 +639,7 @@ the slot it comes from. The CRL is validated against the certificate; a CRL the
 certificate did not issue is treated as absent, and the certificate is added
 without a CRL.</p>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-1b1f2d5924ee82addc77d5be8f81612bad750d96.svg" type="image/svg+xml" style="width:2035px;height:1728px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-21203e018887dbd189226c11cb395a93363bf517.svg" type="image/svg+xml" style="width:2035px;height:1728px;background:#FFFFFF;"></object></p>
 </section>
 <section id="verifying-a-certificate">
 <span id="cert-management-verify-certificate"></span><h3>Verifying a certificate<a class="headerlink" href="#verifying-a-certificate" title="Link to this heading">#</a></h3>
@@ -647,7 +647,7 @@ without a CRL.</p>
 <a class="reference internal" href="#cert-management-load-certificate"><span class="std std-ref">Loading a certificate from a slot</span></a>;
 this sequence focuses on trust-store binding and verification.</p>
 <p class="plantuml">
-<object data="../../../../../../_images/plantuml-aa81a6c54690086dede866c8d1fcf0e26fee42cc.svg" type="image/svg+xml" style="width:1943px;height:1339px;background:#FFFFFF;"></object></p>
+<object data="../../../../../../_images/plantuml-99d9fafbdd10a9bb22413503316f0c9af6339b6a.svg" type="image/svg+xml" style="width:1943px;height:1339px;background:#FFFFFF;"></object></p>
 </section>
 </section>
 </section>
@@ -718,7 +718,7 @@ this sequence focuses on trust-store binding and verification.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/iavofficial/inc_security_crypto/edit/main/score/crypto/src/daemon/cert_management/docs/detailed_design/detailed_design.rst">
+    <a href="https://github.com/iavofficial/crypto/edit/main/score/crypto/src/daemon/cert_management/docs/detailed_design/detailed_design.rst">
       <i class="fa-solid fa-pencil"></i>
       
       
