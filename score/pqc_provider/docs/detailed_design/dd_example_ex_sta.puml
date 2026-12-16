@@ -12,26 +12,42 @@
    # SPDX-License-Identifier: Apache-2.0
    # *******************************************************************************
 '/
-..
-   # *******************************************************************************
-   # Copyright (c) 2026 Contributors to the Eclipse Foundation
-   #
-   # See the NOTICE file(s) distributed with this work for additional
-   # information regarding copyright ownership.
-   #
-   # This program and the accompanying materials are made available under the
-   # terms of the Apache License Version 2.0 which is available at
-   # https://www.apache.org/licenses/LICENSE-2.0
-   #
-   # SPDX-License-Identifier: Apache-2.0
-   # *******************************************************************************
 
 @startuml dd_example_ex_sta
-title Detailed Design Example Static View
+title PQC Provider Unit Dependencies
+skinparam componentStyle rectangle
 
-component unit1
-component unit2
+component "PqcProviderBackendAdapter" as Adapter
+component "ScoreProviderFactory" as ProviderFactory
+component "PqcProvider" as Provider
+component "PqcProviderHandlerFactory" as HandlerFactory
+component "PqcProviderKeyFactory" as KeyFactory
+component "PqcProviderSignHandler" as Sign
+component "PqcProviderVerifyHandler" as Verify
+component "PqcProviderKeyHandler" as Key
+component "pqc_provider_ffi.h" as ABI
+component "Rust FFI (src/ffi.rs)" as Rust
+component "Planned PQC implementation" as Backend
 
-unit1 --> unit2 : uses
+ProviderFactory --> Adapter : resolves creator
+Adapter --> Provider : creates
+Provider --> HandlerFactory : creates
+Provider --> KeyFactory : owns
+HandlerFactory --> Sign : creates
+HandlerFactory --> Verify : creates
+HandlerFactory --> KeyFactory : uses
+KeyFactory --> Key : creates
+Sign --> Key : borrows native handle
+Verify --> Key : borrows key handler
+Sign --> ABI : signs
+Verify --> ABI : verifies
+KeyFactory --> ABI : generates keys / KEM
+Key --> ABI : destroys native handle
+ABI --> Rust : C-compatible calls
+Rust ..> Backend : not connected
 
+note right of Rust
+  Cryptographic entry points return
+  PqcProviderStatusUnsupportedAlgorithm.
+end note
 @enduml

@@ -12,26 +12,36 @@
    # SPDX-License-Identifier: Apache-2.0
    # *******************************************************************************
 '/
-..
-   # *******************************************************************************
-   # Copyright (c) 2026 Contributors to the Eclipse Foundation
-   #
-   # See the NOTICE file(s) distributed with this work for additional
-   # information regarding copyright ownership.
-   #
-   # This program and the accompanying materials are made available under the
-   # terms of the Apache License Version 2.0 which is available at
-   # https://www.apache.org/licenses/LICENSE-2.0
-   #
-   # SPDX-License-Identifier: Apache-2.0
-   # *******************************************************************************
+
 @startuml dd_example_ex_dyn
-title Detailed Design Example Dynamic View
+title Verification with an Imported ML-DSA Public Key
 
-participant unit1
-participant unit2
+participant "Daemon / key management" as Daemon
+participant "PqcProviderKeyFactory" as Keys
+participant "PqcProviderHandlerFactory" as Factory
+participant "PqcProviderVerifyHandler" as Verify
+participant "PqcProviderKeyHandler" as Key
+participant "Rust FFI (src/ffi.rs)" as Rust
 
-unit1 -> unit2 : call
-unit2 --> unit1 : result
+Daemon -> Keys : ImportKey(raw public key)
+Keys -> Key : create with cached bytes, native handle = null
+Keys --> Daemon : key handler
+Daemon -> Factory : CreateVerifyHandler(ML-DSA descriptor)
+Factory -> Verify : create
+Factory --> Daemon : operation handler
+Daemon -> Verify : InitializeContext(bound key, provider id)
+Verify -> Key : validate identity, material kind, public-key length
+Verify --> Daemon : initialized
+Daemon -> Verify : SingleShotVerify(message, signature)
+Verify -> Key : GetNativeHandle(), GetPublicKey()
+Key --> Verify : null native handle, cached public-key bytes
+Verify -> Rust : pqc_provider_verify_public_key(...)
+Rust --> Verify : PqcProviderStatusUnsupportedAlgorithm
+Verify --> Daemon : DaemonErrorCode::kAlgorithmExecutionFailed
 
+note over Daemon, Rust
+  Inputs pass integration validation.
+  Import does not establish cryptographic validity;
+  the placeholder does not verify the signature.
+end note
 @enduml
