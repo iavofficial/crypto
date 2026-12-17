@@ -11,32 +11,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-load("@rules_rust//rust:defs.bzl", "rust_library", "rust_static_library")
-
-rust_library(
-    name = "pqc_provider",
-    srcs = [
-        "src/ffi.rs",
-    ],
-    crate_name = "pqc_provider",
-    crate_root = "src/ffi.rs",
-    edition = "2021",
-    visibility = ["//visibility:public"],
-)
-
-rust_static_library(
-    name = "pqc_provider_staticlib",
-    srcs = [
-        "src/ffi.rs",
-    ],
-    crate_name = "pqc_provider",
-    crate_root = "src/ffi.rs",
-    edition = "2021",
-    visibility = ["//visibility:public"],
-)
+load("@rules_cc//cc:defs.bzl", "cc_library")
 
 cc_library(
     name = "pqc_provider_ffi_headers",
     hdrs = ["include/pqc_provider_ffi.h"],
     visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "pqc_provider_staticlib",
+    srcs = ["src/ffi.cpp"],
+    linkstatic = True,
+    visibility = ["//visibility:public"],
+    deps = [":pqc_provider_ffi_headers"],
+    implementation_deps = ["//third_party/liboqs:liboqs"],
 )
