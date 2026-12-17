@@ -46,3 +46,16 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "key_mgmt_executor_test",
+    srcs = ["key_mgmt_executor_test.cpp"],
+    deps = [
+        ":key_mgmt_executor",
+        "//score/crypto/src/daemon/common",
+        "//score/crypto/src/daemon/data_manager",
+        "//score/crypto/src/daemon/key_management",
+        "//score/crypto/src/daemon/key_management:key_management_headers",
+        "@googletest//:gtest_main",
+    ],
+)

@@ -11,7 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 cc_library(
     name = "context_configs",
@@ -46,5 +46,16 @@ cc_library(
         ":context_configs",
         "//score/crypto/common:crypto_common",
         "//score/crypto/types:types",
+    ],
+)
+
+cc_test(
+    name = "key_operation_params_test",
+    srcs = ["key_operation_params_test.cpp"],
+    deps = [
+        ":context_configs",
+        "//score/crypto/src/daemon/common",
+        "//score/crypto/types:common_types",
+        "@googletest//:gtest_main",
     ],
 )
