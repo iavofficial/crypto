@@ -31,8 +31,11 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <future>
 #include <memory>
 #include <optional>
 #include <string>
@@ -493,5 +496,307 @@ TEST_F(SlotOwnershipTest, SlotOfUnregisteredProviderHasNoOwner)
 
     EXPECT_FALSE(m_slot_registry->GetPrimaryProviderId(handle).has_value());
 }
+
+// ---------------------------------------------------------------------------
+// Key material permissions and lifetime
+// ---------------------------------------------------------------------------
+
+namespace key_material_operations
+{
+
+namespace key_management = score::crypto::daemon::key_management;
+using Error = common::DaemonErrorCode;
+using Permission = score::crypto::KeyOperationPermission;
+
+constexpr data_manager::ClientId kClientId{17U};
+constexpr common::ProviderId kProviderId{3U};
+constexpr std::string_view kAlgorithm{"ML-KEM-768"};
+
+struct ReleaseState
+{
+    bool released{false};
+};
+
+class TestKeyHandler final : public key_management::IKeyHandler
+{
+  public:
+    TestKeyHandler(key_management::ProviderKeyHandle handle, std::shared_ptr<ReleaseState> state)
+        : m_handle{std::move(handle)}, m_state{std::move(state)}
+    {
+    }
+
+    const key_management::ProviderKeyHandle& GetHandle() const noexcept override
+    {
+        return m_handle;
+    }
+
+    common::ProviderId GetProviderId() const noexcept override
+    {
+        return m_handle.provider_id;
+    }
+
+    score::crypto::Expected<std::monostate, Error> Release() override
+    {
+        m_state->released = true;
+        return std::monostate{};
+    }
+
+    score::crypto::Expected<key_management::SecureKeyBytes, Error> Export() const override
+    {
+        return score::crypto::make_unexpected(Error::kKeyOperationNotPermitted);
+    }
+
+  private:
+    key_management::ProviderKeyHandle m_handle;
+    std::shared_ptr<ReleaseState> m_state;
+};
+
+key_management::IKeyHandler::Sptr MakeKey(key_management::KeyMaterialKind kind,
+                                          Permission permissions,
+                                          std::string_view algorithm = kAlgorithm,
+                                          std::shared_ptr<ReleaseState> state = std::make_shared<ReleaseState>())
+{
+    key_management::ProviderKeyHandle handle{};
+    handle.provider_id = kProviderId;
+    handle.algorithm = *::score::crypto::GetAlgorithmDescriptor(algorithm);
+    if (kind == key_management::KeyMaterialKind::kPublicKey)
+    {
+        handle.public_key_permissions = permissions;
+    }
+    else
+    {
+        handle.permissions = permissions;
+    }
+    handle.is_asymmetric = kind != key_management::KeyMaterialKind::kSharedSecret;
+    handle.key_size = 32U;
+    handle.material_kind = kind;
+    return std::make_shared<TestKeyHandler>(std::move(handle), std::move(state));
+}
+
+class KeyManagementServiceTest : public ::testing::Test
+{
+  protected:
+    void SetUp() override
+    {
+        data_manager = std::make_shared<data_manager::DataManager>();
+        service = std::make_shared<key_management::KeyManagementService>(data_manager, nullptr, nullptr);
+        auto parent = data_manager->addNode(kClientId, std::make_shared<data_manager::DataNode>(false));
+        ASSERT_TRUE(parent.has_value());
+        context_node_id = parent.value();
+    }
+
+    void TearDown() override
+    {
+        // Let the service destroy the data manager while its key registry is still alive.
+        data_manager.reset();
+    }
+
+    data_manager::DataNodeId RegisterSource(key_management::KeyMaterialKind kind,
+                                           Permission permissions,
+                                           std::string_view algorithm = kAlgorithm)
+    {
+        auto registered = service->RegisterKeyMaterial(
+            {kClientId, context_node_id, kProviderId}, MakeKey(kind, permissions, algorithm));
+        EXPECT_TRUE(registered.has_value());
+        return registered.has_value() ? registered.value().node_id : 0U;
+    }
+
+    data_manager::DataNodeId context_node_id{0U};
+    std::shared_ptr<data_manager::DataManager> data_manager;
+    std::shared_ptr<key_management::KeyManagementService> service;
+};
+
+class KeyManagementServicePermissionTest : public KeyManagementServiceTest
+{
+};
+
+class KeyManagementServiceLifetimeTest : public KeyManagementServiceTest
+{
+};
+
+TEST_F(KeyManagementServicePermissionTest, PublicKeyPermissionsGovernEveryRequestedOperation)
+{
+    const Permission granted = Permission::kAgree | Permission::kExport | Permission::kVerify;
+    const data_manager::DataNodeId key_id = RegisterSource(key_management::KeyMaterialKind::kPublicKey, granted);
+
+    for (const Permission required :
+         {Permission::kAgree, Permission::kExport, Permission::kVerify, Permission::kVerify | Permission::kExport})
+    {
+        const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+            service->AcquireKeyForOperation(kClientId, key_id, kProviderId, required);
+        EXPECT_TRUE(lease.has_value());
+    }
+    for (const Permission required : {Permission::kEncrypt, Permission::kAgree | Permission::kEncrypt})
+    {
+        const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+            service->AcquireKeyForOperation(kClientId, key_id, kProviderId, required);
+        ASSERT_FALSE(lease.has_value());
+        EXPECT_EQ(lease.error(), Error::kKeyOperationNotPermitted);
+    }
+}
+
+TEST_F(KeyManagementServicePermissionTest, UnspecifiedPublicKeyPermissionsRemainUnrestricted)
+{
+    key_management::ProviderKeyHandle handle{};
+    handle.provider_id = kProviderId;
+    handle.algorithm = *::score::crypto::GetAlgorithmDescriptor(kAlgorithm);
+    handle.material_kind = key_management::KeyMaterialKind::kPublicKey;
+    handle.is_asymmetric = true;
+    handle.key_size = 32U;
+    handle.permissions = Permission::kNone;
+    const score::crypto::Expected<key_management::KeyDataNodeResult, Error> registered = service->RegisterKeyMaterial(
+        {kClientId, context_node_id, kProviderId},
+        std::make_shared<TestKeyHandler>(handle, std::make_shared<ReleaseState>()));
+    ASSERT_TRUE(registered.has_value());
+
+    for (const Permission required : {Permission::kAgree, Permission::kExport, Permission::kVerify})
+    {
+        const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+            service->AcquireKeyForOperation(kClientId, registered.value().node_id, kProviderId, required);
+        EXPECT_TRUE(lease.has_value());
+    }
+}
+
+TEST_F(KeyManagementServicePermissionTest, AsymmetricHandlesKeepPublicAndPrivateOperationPermissionsSeparate)
+{
+    key_management::ProviderKeyHandle handle{};
+    handle.provider_id = kProviderId;
+    handle.algorithm = *::score::crypto::GetAlgorithmDescriptor(kAlgorithm);
+    handle.material_kind = key_management::KeyMaterialKind::kPrivateKey;
+    handle.is_asymmetric = true;
+    handle.key_size = 32U;
+    handle.permissions = Permission::kSign | Permission::kDerive;
+    handle.public_key_permissions =
+        Permission::kVerify | Permission::kEncrypt | Permission::kWrap | Permission::kAgree | Permission::kExport;
+    const score::crypto::Expected<key_management::KeyDataNodeResult, Error> registered = service->RegisterKeyMaterial(
+        {kClientId, context_node_id, kProviderId},
+        std::make_shared<TestKeyHandler>(handle, std::make_shared<ReleaseState>()));
+    ASSERT_TRUE(registered.has_value());
+
+    for (const Permission required :
+         {Permission::kSign, Permission::kDerive, Permission::kVerify, Permission::kEncrypt, Permission::kWrap})
+    {
+        const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+            service->AcquireKeyForOperation(kClientId, registered.value().node_id, kProviderId, required);
+        EXPECT_TRUE(lease.has_value());
+    }
+    for (const Permission required : {Permission::kAgree, Permission::kExport, Permission::kDecrypt})
+    {
+        const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+            service->AcquireKeyForOperation(kClientId, registered.value().node_id, kProviderId, required);
+        ASSERT_FALSE(lease.has_value());
+        EXPECT_EQ(lease.error(), Error::kKeyOperationNotPermitted);
+    }
+}
+
+TEST_F(KeyManagementServicePermissionTest, RawEcExportAuthorizationUsesPublicPermissions)
+{
+    struct Case
+    {
+        score::crypto::FormatType format;
+        Permission private_permissions;
+        Permission public_permissions;
+        bool permitted;
+    };
+    const std::array<Case, 6U> cases{{
+        {score::crypto::FormatType::kRaw, Permission::kNone, Permission::kExport, true},
+        {score::crypto::FormatType::kDer, Permission::kNone, Permission::kExport, false},
+        {score::crypto::FormatType::kPem, Permission::kNone, Permission::kExport, false},
+        {score::crypto::FormatType::kRaw, Permission::kExport, Permission::kNone, false},
+        {score::crypto::FormatType::kDer, Permission::kExport, Permission::kNone, true},
+        {score::crypto::FormatType::kPem, Permission::kExport, Permission::kNone, true},
+    }};
+
+    key_management::ProviderKeyHandle handle{};
+    handle.algorithm = *score::crypto::GetAlgorithmDescriptor("ECDSA-P256");
+    handle.material_kind = key_management::KeyMaterialKind::kPrivateKey;
+    handle.is_asymmetric = true;
+    for (const auto& test_case : cases)
+    {
+        handle.permissions = test_case.private_permissions;
+        handle.public_key_permissions = test_case.public_permissions;
+        const auto authorized = service->AuthorizeKeyOperation(handle, Permission::kExport, test_case.format);
+        EXPECT_EQ(authorized.has_value(), test_case.permitted);
+        if (!authorized.has_value())
+        {
+            EXPECT_EQ(authorized.error(), Error::kKeyOperationNotPermitted);
+        }
+    }
+}
+
+TEST_F(KeyManagementServicePermissionTest, SymmetricKeysAndSharedSecretsUseTheirOwnPermissions)
+{
+    for (const key_management::KeyMaterialKind kind :
+         {key_management::KeyMaterialKind::kSymmetricKey, key_management::KeyMaterialKind::kSharedSecret})
+    {
+        key_management::ProviderKeyHandle handle{};
+        handle.provider_id = kProviderId;
+        handle.algorithm = *::score::crypto::GetAlgorithmDescriptor(kAlgorithm);
+        handle.material_kind = kind;
+        handle.key_size = 32U;
+        handle.permissions = Permission::kDerive;
+        const score::crypto::Expected<key_management::KeyDataNodeResult, Error> registered =
+            service->RegisterKeyMaterial(
+                {kClientId, context_node_id, kProviderId},
+                std::make_shared<TestKeyHandler>(handle, std::make_shared<ReleaseState>()));
+        ASSERT_TRUE(registered.has_value());
+
+        {
+            const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+                service->AcquireKeyForOperation(
+                    kClientId, registered.value().node_id, kProviderId, Permission::kDerive);
+            EXPECT_TRUE(lease.has_value());
+        }
+        for (const Permission required : {Permission::kAgree, Permission::kExport, Permission::kVerify})
+        {
+            const score::crypto::Expected<std::shared_ptr<key_management::KeyEntry>, Error> lease =
+                service->AcquireKeyForOperation(kClientId, registered.value().node_id, kProviderId, required);
+            ASSERT_FALSE(lease.has_value());
+            EXPECT_EQ(lease.error(), Error::kKeyOperationNotPermitted);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Source-key operation lifetime
+// ---------------------------------------------------------------------------
+
+TEST_F(KeyManagementServiceLifetimeTest, ResolvedEntryKeepsSourceAliveAfterItsNodeIsReleased)
+{
+    auto released = std::make_shared<ReleaseState>();
+    auto registered = service->RegisterKeyMaterial(
+        {kClientId, context_node_id, kProviderId},
+        MakeKey(key_management::KeyMaterialKind::kPublicKey, Permission::kAgree, kAlgorithm, released));
+    ASSERT_TRUE(registered.has_value());
+
+    const auto source_id = registered.value().node_id;
+    registered.value().key_node.reset();
+    {
+        auto entry = service->ResolveKeyForOperation(kClientId, source_id);
+        ASSERT_TRUE(entry.has_value());
+        ASSERT_TRUE(service->ReleaseKeyMaterial(kClientId, source_id).has_value());
+        EXPECT_FALSE(released->released);
+        EXPECT_EQ(entry.value()->GetHandle().material_kind, key_management::KeyMaterialKind::kPublicKey);
+    }
+    EXPECT_TRUE(released->released);
+}
+
+TEST_F(KeyManagementServiceLifetimeTest, AcquiringAnEntryDoesNotBlockAnotherAcquisition)
+{
+    const auto source_id = RegisterSource(key_management::KeyMaterialKind::kPublicKey, Permission::kAgree);
+    auto entry = service->AcquireKeyForOperation(kClientId, source_id, kProviderId, Permission::kAgree);
+    ASSERT_TRUE(entry.has_value());
+
+    auto another_entry = std::async(std::launch::async, [&]() {
+        return service->AcquireKeyForOperation(kClientId, source_id, kProviderId, Permission::kAgree);
+    });
+    const auto status = another_entry.wait_for(std::chrono::seconds{1});
+    entry.value().reset();
+
+    ASSERT_EQ(status, std::future_status::ready);
+    ASSERT_TRUE(another_entry.get().has_value());
+}
+
+}  // namespace key_material_operations
 
 }  // namespace

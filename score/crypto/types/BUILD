@@ -40,3 +40,12 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [":certificate_types", ":key_types"],
 )
+
+cc_test(
+    name = "common_test",
+    srcs = ["common_test.cpp"],
+    deps = [
+        ":common_types",
+        "@googletest//:gtest_main",
+    ],
+)

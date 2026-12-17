@@ -150,3 +150,14 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "i_key_factory_test",
+    srcs = ["interfaces/i_key_factory_test.cpp"],
+    deps = [
+        ":key_management",
+        ":key_management_headers",
+        "//score/crypto/src/daemon/common",
+        "@googletest//:gtest_main",
+    ],
+)
