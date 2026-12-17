@@ -12,7 +12,7 @@
  ********************************************************************************/
 
 /// @file pqc_provider_ffi.h
-/// @brief Stable C ABI between the C++ daemon and the Rust PQC backend.
+/// @brief Stable C ABI between the C++ daemon and the liboqs backend.
 
 #ifndef SCORE_PQC_PROVIDER_FFI_H
 #define SCORE_PQC_PROVIDER_FFI_H
