@@ -487,23 +487,60 @@ INSTANTIATE_TEST_SUITE_P(LoadAndSlotInfo,
                                            key_management::operations::KEY_SLOT_INFO));
 
 // ---------------------------------------------------------------------------
-// Key-generation dispatch
-// Key-generation dispatch to backend
+// Key generation, encapsulation, and decapsulation
 // ---------------------------------------------------------------------------
 
-TEST(PqcProviderKeyManagementTest, RoutesKemKeyGenerationToKemBackendPath)
+TEST(PqcProviderKeyManagementTest, EncapsulatesAndDecapsulatesWithDeriveOnlySharedSecrets)
 {
+    using Permission = score::crypto::KeyOperationPermission;
     PqcProviderKeyFactory factory{common::ProviderId{7U}};
+    const auto descriptor = *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768");
     key_management::KeyGenerationRequest request{};
-    request.algorithm = *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768");
+    request.algorithm = descriptor;
+    request.permissions = Permission::kAgree;
+    request.public_key_permissions = Permission::kExport;
 
-    // The current Rust FFI is a deliberate placeholder and therefore returns
-    // unsupported algorithm. The call still exercises the KEM-specific branch
-    // in the factory; once the FFI is implemented this test should be changed
-    // to assert the generated key metadata and public-key size.
-    auto result = factory.GenerateKey(request);
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), common::DaemonErrorCode::kUnsupportedAlgorithm);
+    auto generated = factory.GenerateKey(request);
+    ASSERT_TRUE(generated.has_value());
+    ASSERT_EQ(generated.value()->GetHandle().material_kind, key_management::KeyMaterialKind::kPrivateKey);
+
+    const auto exported_public_key = generated.value()->Export();
+    ASSERT_TRUE(exported_public_key.has_value());
+    ASSERT_EQ(exported_public_key->bytes.size(), descriptor.encoded_public_key_size_bytes);
+
+    key_management::KeyImportRequest import_request{};
+    import_request.algorithm = descriptor;
+    import_request.format = score::crypto::FormatType::kRaw;
+    import_request.permissions = Permission::kAgree;
+    import_request.key_data = exported_public_key->bytes.data();
+    import_request.key_data_size = exported_public_key->bytes.size();
+    auto imported_public_key = factory.ImportKey(import_request);
+    ASSERT_TRUE(imported_public_key.has_value());
+
+    const key_management::KeyEncapsulationRequest encapsulation_request{*imported_public_key.value(), descriptor};
+    const auto expected_ciphertext_size = factory.GetEncapsulationCiphertextSize(descriptor);
+    ASSERT_TRUE(expected_ciphertext_size.has_value());
+
+    auto encapsulated = factory.EncapsulateKey(encapsulation_request);
+    ASSERT_TRUE(encapsulated.has_value());
+    ASSERT_EQ(encapsulated->ciphertext.size(), expected_ciphertext_size.value());
+    ASSERT_NE(encapsulated->shared_secret, nullptr);
+    const auto& encapsulated_secret = *encapsulated->shared_secret;
+    EXPECT_EQ(encapsulated_secret.GetHandle().material_kind, key_management::KeyMaterialKind::kSharedSecret);
+    EXPECT_EQ(encapsulated_secret.GetHandle().permissions, Permission::kDerive);
+    const auto encapsulated_export = encapsulated_secret.Export();
+    ASSERT_FALSE(encapsulated_export.has_value());
+    EXPECT_EQ(encapsulated_export.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
+
+    const key_management::KeyDecapsulationRequest decapsulation_request{
+        *generated.value(), descriptor, {encapsulated->ciphertext.data(), encapsulated->ciphertext.size()}};
+    auto decapsulated = factory.DecapsulateKey(decapsulation_request);
+    ASSERT_TRUE(decapsulated.has_value());
+    EXPECT_EQ(decapsulated.value()->GetHandle().material_kind, key_management::KeyMaterialKind::kSharedSecret);
+    EXPECT_EQ(decapsulated.value()->GetHandle().permissions, Permission::kDerive);
+    const auto decapsulated_export = decapsulated.value()->Export();
+    ASSERT_FALSE(decapsulated_export.has_value());
+    EXPECT_EQ(decapsulated_export.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
 }
 
 // ---------------------------------------------------------------------------
@@ -594,11 +631,15 @@ TEST(PqcProviderKeyManagementTest, ImportedKemPublicKeyUsesItsPublicAgreePermiss
         EXPECT_EQ(imported.value()->GetHandle().public_key_permissions.value(), permissions);
 
         const auto result = factory.EncapsulateKey({*imported.value(), request.algorithm});
-        ASSERT_FALSE(result.has_value());
-        // With permission, validation passes and the current FFI stub reports unsupported.
-        EXPECT_EQ(result.error(), permissions == Permission::kAgree
-                                      ? common::DaemonErrorCode::kUnsupportedAlgorithm
-                                      : common::DaemonErrorCode::kKeyOperationNotPermitted);
+        if (permissions == Permission::kAgree)
+        {
+            EXPECT_TRUE(result.has_value());
+        }
+        else
+        {
+            ASSERT_FALSE(result.has_value());
+            EXPECT_EQ(result.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
+        }
     }
 }
 
@@ -611,8 +652,7 @@ TEST(PqcProviderKeyManagementTest, UnspecifiedPublicPermissionsRemainUnrestricte
 
     const auto result = factory.EncapsulateKey({public_key, *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768")});
 
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), common::DaemonErrorCode::kUnsupportedAlgorithm);
+    EXPECT_TRUE(result.has_value());
 }
 
 TEST(PqcProviderKeyManagementTest, DecapsulationCannotUsePublicAgreePermission)
