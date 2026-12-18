@@ -12,31 +12,13 @@
    # SPDX-License-Identifier: Apache-2.0
    # *******************************************************************************
 
-AoU Component Requirements Snippets
-===================================
+Assumptions of Use
+==================
 
-This page contains the current Assumptions of Use snippets used by PQC Provider.
+The daemon integrates the backend through the C interface. The following
+assumptions are maintained in :doc:`../requirements/requirements`.
 
-Component AoU
--------------
-
-.. code-block:: rst
-
-   .. aou_req:: Integrate as Rust library API
-      :id: aou_req__pqc_provider__integrate_as_rust_library_api
-      :reqtype: Process
-      :security: YES
-      :safety: QM
-      :status: valid
-
-      The component user shall link the crate ``pqc_provider`` and call the public API from Rust code.
-
-   .. aou_req:: Build environment supports Rust 2021
-      :id: aou_req__pqc_provider__build_env_supports_rust_2021
-      :reqtype: Process
-      :security: YES
-      :safety: QM
-      :status: valid
-      :tags: environment
-
-      The component shall be built in an environment that supports Rust edition 2021.
+* :need:`aou_req__pqc_provider__c_abi` defines the integration boundary.
+* :need:`aou_req__pqc_provider__lifetime` assigns responsibility for releasing handles.
+* :need:`aou_req__pqc_provider__buffers` defines how the caller supplies buffer sizes.
+* :need:`aou_req__pqc_provider__platform_random` identifies the platform dependency.
