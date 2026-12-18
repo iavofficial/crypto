@@ -24,65 +24,63 @@ PQC Provider Detailed Design
    :realizes: wp__sw_implementation
    :tags: pqc_provider
 
-Detailed Design for Component: PQC Provider
-===========================================
+Units and dependencies
+----------------------
 
-Description
------------
+.. uml:: dd_example_ex_sta.puml
 
-The implementation is intentionally small and centralized in ``src/main.rs``.
+The header ``include/pqc_provider_ffi.h`` declares ten C functions.
+``src/ffi.cpp`` maps the six algorithm identifiers to liboqs methods.
+The private key handle stores the algorithm, key family and key bytes.
+Each operation owns its temporary liboqs method object through a C++
+smart pointer with the corresponding liboqs deleter.
 
-Design constraints:
+Key ownership
+-------------
 
-- Keep public API simple for onboarding.
-- Keep deterministic output for stable first tests.
-- Avoid unnecessary abstractions until additional behavior is introduced.
+Generation transfers the completed handle to the caller. The daemon key
+handler owns it until release. Export copies only the public key into
+caller-provided memory. An exported public key remains usable after the
+original handle is destroyed.
 
-Current unit split:
+.. uml:: dd_example_ex_dyn.puml
 
-- ``src/main.rs``: public API and implementation of ``get_hello_message()``.
+The key handle destructor clears the private key bytes with
+``OQS_MEM_cleanse``. For ML-KEM the caller also owns the buffer that
+receives the shared secret. Destroying the handle does not clear that buffer.
 
-Rationale Behind Decomposition into Units
-******************************************
-No further unit decomposition is needed at this stage.
+Return values
+-------------
 
-.. note:: Reason for split into multiple units could be-
-	    - Based on design principles like SOLID,DRY etc
-	    - Based on design pattern's etc.
+The caller passes buffer capacities in bytes. A successful call replaces
+each capacity with the actual output length. Callers consume outputs only
+after ``PqcProviderStatusOk``.
 
-Static Diagrams for Unit Interactions
--------------------------------------
+.. list-table:: Selected status codes
+   :header-rows: 1
 
-A static view provides an overview of the units and their relationships using
-UML 2.0 notations (e.g. class diagrams, component diagrams). Use ``.. uml::``
-or ``.. image::`` directives to include the diagram.
+   * - Status
+     - Example
+   * - ``PqcProviderStatusInvalidArgument``
+     - A signing call receives a KEM handle.
+   * - ``PqcProviderStatusUnsupportedAlgorithm``
+     - Signature key generation requests an ML-KEM algorithm.
+   * - ``PqcProviderStatusBufferTooSmall``
+     - The signature buffer has insufficient capacity.
+   * - ``PqcProviderStatusVerificationFailed``
+     - The signature does not verify for the supplied message.
+   * - ``PqcProviderStatusCryptoFailure``
+     - The backend cannot create a method object or generate a key pair.
 
-For this first baseline implementation no additional static UML is required.
+Verification evidence
+---------------------
 
-Dynamic Diagrams for Unit Interactions (optional)
---------------------------------------------------
+* ``tests/ffi_test.cpp`` checks numeric ABI values, supported parameter
+  sets, output lengths, buffer capacities and status codes. It also
+  verifies signatures with exported public keys after handle release.
+* ``tests/liboqs/liboqs_test.cpp`` checks the native library directly.
+* Daemon tests under ``score/crypto/src/daemon/provider/score_provider/pqc_provider/tests``
+  cover handler initialization, key management, signing and verification.
 
-A dynamic view illustrates how the units within a component interact over their
-interfaces to fulfill a specific use case or functionality. It is optional when the
-component's behaviour is straightforward and can be understood from the static view
-and interface documentation alone.
-
-Use standard UML behavioural diagrams (sequence diagrams, state machine diagrams)
-with ``.. uml::`` or ``.. image::`` directives.
-
-For this first baseline implementation no additional dynamic UML is required.
-
-Units within the Component
---------------------------
-
-The relationship between a unit and its parent component is established implicitly
-through the file path. Each component has its own directory, and units residing
-within that directory belong to it. The unit's attributes and behaviour are documented
-in the source code itself. A separate static diagram per unit is not required.
-
-Interface documentation of a software unit is part of the source code (e.g. public
-API headers, trait definitions, or documented function signatures).
-
-Current unit list:
-
-- ``main.rs``: returns constant hello message string.
+The key release test observes the call to the deleter. Review the
+destructor to confirm that it clears private key storage.

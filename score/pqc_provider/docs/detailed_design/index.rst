@@ -17,26 +17,10 @@
 Detailed Design
 ###############
 
-.. attention::
-
-   The detailed design document is optional and should be created if the design of the component is complex and cannot be easily understood from the architecture documentation and interface documentation alone.
-   But the inspection checklist for the implementation is mandatory.
-
-
-Detail design example
----------------------
-
-An example of documenting detailed design can be found in:
-
-   .. toctree::
-
-      detailed_design_example
-
-Inspection Checklist
---------------------
-
-The checklist for verification of the detailed design and code can be found here:
+The design describes the C interface, the C++ adapter and the external
+library. The inspection checklist covers implementation review.
 
 .. toctree::
 
+   detailed_design_example
    chklst_impl_inspection

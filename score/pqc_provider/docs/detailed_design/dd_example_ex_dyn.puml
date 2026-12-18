@@ -12,26 +12,26 @@
    # SPDX-License-Identifier: Apache-2.0
    # *******************************************************************************
 '/
-..
-   # *******************************************************************************
-   # Copyright (c) 2026 Contributors to the Eclipse Foundation
-   #
-   # See the NOTICE file(s) distributed with this work for additional
-   # information regarding copyright ownership.
-   #
-   # This program and the accompanying materials are made available under the
-   # terms of the Apache License Version 2.0 which is available at
-   # https://www.apache.org/licenses/LICENSE-2.0
-   #
-   # SPDX-License-Identifier: Apache-2.0
-   # *******************************************************************************
-@startuml dd_example_ex_dyn
-title Detailed Design Example Dynamic View
 
-participant unit1
-participant unit2
-
-unit1 -> unit2 : call
-unit2 --> unit1 : result
-
+@startuml pqc_provider_dyn
+title ML-DSA verification with an exported public key
+participant "Daemon" as daemon
+participant "C++ adapter" as ffi
+participant "liboqs" as oqs
+daemon -> ffi : pqc_provider_keypair_generate
+ffi -> oqs : OQS_SIG_keypair
+oqs --> ffi : key pair
+ffi --> daemon : opaque handle
+daemon -> ffi : pqc_provider_public_key_export
+ffi --> daemon : public key bytes
+daemon -> ffi : pqc_provider_sign
+ffi -> oqs : OQS_SIG_sign
+oqs --> ffi : signature
+ffi --> daemon : signature bytes
+daemon -> ffi : pqc_provider_key_destroy
+ffi -> oqs : OQS_MEM_cleanse
+daemon -> ffi : pqc_provider_verify_public_key
+ffi -> oqs : OQS_SIG_verify
+oqs --> ffi : verification result
+ffi --> daemon : status
 @enduml

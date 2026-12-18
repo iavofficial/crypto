@@ -19,7 +19,7 @@ The Crypto module contains the following documented components:
 
 * **Crypto**: the client library, crypto daemon, and provider integration.
 * **Cryptoki**: the Rust PKCS#11 provider.
-* **PQC Provider**: a Rust cryptographic driver focused on post-quantum algorithms.
+* **PQC Provider**: the C++ backend for ML-DSA signatures and ML-KEM key encapsulation using liboqs.
 
 .. toctree::
    :maxdepth: 1

@@ -25,13 +25,14 @@ DFA (Dependent Failure Analysis)
    :realizes: wp__sw_component_dfa
    :tags: pqc_provider
 
-.. note::
-   Current component scope is ``QM`` and contains only a deterministic pure
-   function returning a constant string. No dependent-failure initiators are
-   identified for this baseline.
+Shared dependencies
+-------------------
 
-Dependent Failure Initiators
-----------------------------
+ML-DSA and ML-KEM share the liboqs build configuration, the operating
+system random source and the daemon process. A failure of a shared
+dependency can affect both families. Separate algorithm tests alone
+cannot establish independence.
 
-No ``comp_saf_dfa`` entries are required for the current baseline implementation.
-Re-evaluate and add entries once safety-relevant behavior is introduced.
+The component is designated QM. Assessment of the effects on dependent
+functions remains open for the integrating system. See
+:need:`aou_req__pqc_provider__platform_random`.
