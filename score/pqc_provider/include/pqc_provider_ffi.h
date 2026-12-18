@@ -75,7 +75,9 @@ pqc_provider_status pqc_provider_keypair_generate(pqc_provider_algorithm algorit
 /// @param output_len Input buffer capacity and output length written.
 /// @return PqcProviderStatusOk on success, PqcProviderStatusBufferTooSmall when the
 ///         output buffer is insufficient, or another error status.
-pqc_provider_status pqc_provider_public_key_export(const pqc_provider_key_handle* key, uint8_t* output, size_t* output_len);
+pqc_provider_status pqc_provider_public_key_export(const pqc_provider_key_handle* key,
+                                                   uint8_t* output,
+                                                   size_t* output_len);
 
 // ---------------------------------------------------------------------------
 // Signature operations
@@ -91,10 +93,10 @@ pqc_provider_status pqc_provider_public_key_export(const pqc_provider_key_handle
 /// @return PqcProviderStatusOk on success, PqcProviderStatusBufferTooSmall when the
 ///         signature buffer is insufficient, or another error status.
 pqc_provider_status pqc_provider_sign(const pqc_provider_key_handle* key,
-                    const uint8_t* message,
-                    size_t message_len,
-                    uint8_t* signature,
-                    size_t* signature_len);
+                                      const uint8_t* message,
+                                      size_t message_len,
+                                      uint8_t* signature,
+                                      size_t* signature_len);
 
 /// @brief Verify a message signature.
 ///
@@ -107,10 +109,10 @@ pqc_provider_status pqc_provider_sign(const pqc_provider_key_handle* key,
 ///         PqcProviderStatusVerificationFailed when it is invalid, or another
 ///         error status when verification cannot be performed.
 pqc_provider_status pqc_provider_verify(const pqc_provider_key_handle* key,
-                      const uint8_t* message,
-                      size_t message_len,
-                      const uint8_t* signature,
-                      size_t signature_len);
+                                        const uint8_t* message,
+                                        size_t message_len,
+                                        const uint8_t* signature,
+                                        size_t signature_len);
 
 /// @brief Verify a message signature using an imported public key.
 ///
@@ -124,12 +126,12 @@ pqc_provider_status pqc_provider_verify(const pqc_provider_key_handle* key,
 /// @return PqcProviderStatusOk for a valid signature, PqcProviderStatusVerificationFailed
 ///         for an invalid signature, or an error status.
 pqc_provider_status pqc_provider_verify_public_key(pqc_provider_algorithm algorithm,
-                                 const uint8_t* public_key,
-                                 size_t public_key_len,
-                                 const uint8_t* message,
-                                 size_t message_len,
-                                 const uint8_t* signature,
-                                 size_t signature_len);
+                                                   const uint8_t* public_key,
+                                                   size_t public_key_len,
+                                                   const uint8_t* message,
+                                                   size_t message_len,
+                                                   const uint8_t* signature,
+                                                   size_t signature_len);
 
 // ---------------------------------------------------------------------------
 // KEM key management
@@ -149,7 +151,9 @@ pqc_provider_status pqc_provider_kem_keypair_generate(pqc_provider_algorithm alg
 /// @param output_len Input buffer capacity and output length written.
 /// @return PqcProviderStatusOk on success, PqcProviderStatusBufferTooSmall when the
 ///         output buffer is insufficient, or another error status.
-pqc_provider_status pqc_provider_kem_public_key_export(const pqc_provider_key_handle* key, uint8_t* output, size_t* output_len);
+pqc_provider_status pqc_provider_kem_public_key_export(const pqc_provider_key_handle* key,
+                                                       uint8_t* output,
+                                                       size_t* output_len);
 
 // ---------------------------------------------------------------------------
 // KEM operations
@@ -167,12 +171,12 @@ pqc_provider_status pqc_provider_kem_public_key_export(const pqc_provider_key_ha
 /// @return PqcProviderStatusOk on success, PqcProviderStatusBufferTooSmall when an
 ///         output buffer is insufficient, or another error status.
 pqc_provider_status pqc_provider_kem_encapsulate(pqc_provider_algorithm algorithm,
-                               const uint8_t* public_key,
-                               size_t public_key_len,
-                               uint8_t* ciphertext,
-                               size_t* ciphertext_len,
-                               uint8_t* shared_secret,
-                               size_t* shared_secret_len);
+                                                 const uint8_t* public_key,
+                                                 size_t public_key_len,
+                                                 uint8_t* ciphertext,
+                                                 size_t* ciphertext_len,
+                                                 uint8_t* shared_secret,
+                                                 size_t* shared_secret_len);
 
 /// @brief Decapsulate a shared secret using a private KEM key.
 ///
@@ -184,10 +188,10 @@ pqc_provider_status pqc_provider_kem_encapsulate(pqc_provider_algorithm algorith
 /// @return PqcProviderStatusOk on success, PqcProviderStatusBufferTooSmall when the
 ///         output buffer is insufficient, or another error status.
 pqc_provider_status pqc_provider_kem_decapsulate(const pqc_provider_key_handle* key,
-                               const uint8_t* ciphertext,
-                               size_t ciphertext_len,
-                               uint8_t* shared_secret,
-                               size_t* shared_secret_len);
+                                                 const uint8_t* ciphertext,
+                                                 size_t ciphertext_len,
+                                                 uint8_t* shared_secret,
+                                                 size_t* shared_secret_len);
 
 // ---------------------------------------------------------------------------
 // Resource cleanup
