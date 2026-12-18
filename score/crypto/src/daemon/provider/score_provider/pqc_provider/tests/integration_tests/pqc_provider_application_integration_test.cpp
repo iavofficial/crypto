@@ -16,13 +16,14 @@
 #include "score/crypto/src/daemon/common/context/handler_init_params.hpp"
 #include "score/crypto/src/daemon/provider/handler/operations/sign_handler_operations.hpp"
 #include "score/crypto/src/daemon/provider/handler/operations/verify_handler_operations.hpp"
-#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/pqc_provider.hpp"
-#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_key_handler.hpp"
-#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/operations/sign/pqc_provider_sign_handler.hpp"
-#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/operations/verify/pqc_provider_verify_handler.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/operations/factory/score_handler_factory.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/operations/sign/sign_executor.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/operations/verify/verify_executor.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_key_factory.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_key_handler.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/operations/sign/pqc_provider_sign_handler.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/operations/verify/pqc_provider_verify_handler.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/pqc_provider.hpp"
 
 #include <gtest/gtest.h>
 
@@ -63,8 +64,9 @@ TEST(PqcProviderApplicationIntegrationTest, CreatesOnlySupportedSignatureHandler
             else
             {
                 ASSERT_FALSE(created.has_value());
-                EXPECT_EQ(*created.error(),
-                          static_cast<::score::result::ErrorCode>(::score::crypto::CryptoErrorCode::kUnsupportedAlgorithm));
+                EXPECT_EQ(
+                    *created.error(),
+                    static_cast<::score::result::ErrorCode>(::score::crypto::CryptoErrorCode::kUnsupportedAlgorithm));
             }
         }
     }
@@ -135,17 +137,14 @@ TEST(PqcProviderApplicationIntegrationTest, CreatesSignHandlerFromProviderToAlgo
     ASSERT_NE(pqc_provider_handler, nullptr);
     EXPECT_EQ(pqc_provider_handler->GetAlgorithm().name, "ML-DSA-44");
 
-    // Use a non-null sentinel to simulate a bound native key handle without
-    // creating a real backend key.
-    key_management::ProviderKeyHandle key_handle{};
-    key_handle.provider_id = provider.GetProviderId();
-    key_handle.algorithm = pqc_provider_handler->GetAlgorithm();
-    key_handle.is_asymmetric = true;
-    key_handle.material_kind = key_management::KeyMaterialKind::kPrivateKey;
-    PqcProviderKeyHandler key{reinterpret_cast<pqc_provider_key_handle*>(0x1), {}, key_handle};
+    PqcProviderKeyFactory key_factory{provider.GetProviderId()};
+    key_management::KeyGenerationRequest key_request{};
+    key_request.algorithm = pqc_provider_handler->GetAlgorithm();
+    auto generated = key_factory.GenerateKey(key_request);
+    ASSERT_TRUE(generated.has_value());
     common::InitializationParams params{};
     params.provider_id = provider.GetProviderId();
-    params.bound_key_handler = &key;
+    params.bound_key_handler = generated.value().get();
     ASSERT_TRUE(handler->InitializeContext(params).has_value());
     EXPECT_EQ(pqc_provider_handler->GetOperationState(), common::StreamOperationState::IDLE);
 
@@ -167,7 +166,8 @@ TEST(PqcProviderApplicationIntegrationTest, CreatesVerifyHandlerAndReachesAlgori
     ASSERT_TRUE(provider.Initialize(ProviderInitContext{common::ProviderId{7U}, "pqcProvider"}));
 
     // Create a VERIFY handler for the ML-DSA-44 algorithm.
-    auto created = provider.GetCryptoHandlerFactory()->CreateHandler("VERIFY", *::score::crypto::GetAlgorithmDescriptor("ML-DSA-44"));
+    auto created = provider.GetCryptoHandlerFactory()->CreateHandler(
+        "VERIFY", *::score::crypto::GetAlgorithmDescriptor("ML-DSA-44"));
     ASSERT_TRUE(created.has_value());
     auto handler = created.value();
     ASSERT_NE(handler, nullptr);
@@ -175,23 +175,23 @@ TEST(PqcProviderApplicationIntegrationTest, CreatesVerifyHandlerAndReachesAlgori
     ASSERT_NE(pqc_provider_handler, nullptr);
     EXPECT_EQ(pqc_provider_handler->GetAlgorithm().name, "ML-DSA-44");
 
-    // A non-null sentinel represents a bound native key handle for initialization.
-    key_management::ProviderKeyHandle key_handle{};
-    key_handle.provider_id = provider.GetProviderId();
-    key_handle.algorithm = pqc_provider_handler->GetAlgorithm();
-    key_handle.is_asymmetric = true;
-    key_handle.material_kind = key_management::KeyMaterialKind::kPrivateKey;
-    PqcProviderKeyHandler key{reinterpret_cast<pqc_provider_key_handle*>(0x1), {}, key_handle};
+    PqcProviderKeyFactory key_factory{provider.GetProviderId()};
+    key_management::KeyGenerationRequest key_request{};
+    key_request.algorithm = pqc_provider_handler->GetAlgorithm();
+    auto generated = key_factory.GenerateKey(key_request);
+    ASSERT_TRUE(generated.has_value());
     common::InitializationParams params{};
     params.provider_id = provider.GetProviderId();
-    params.bound_key_handler = &key;
+    params.bound_key_handler = generated.value().get();
     ASSERT_TRUE(handler->InitializeContext(params).has_value());
     EXPECT_EQ(pqc_provider_handler->GetOperationState(), common::StreamOperationState::IDLE);
 
-    // Public-only key material has no native handle and is incompatible with
-    // the native-key-based verification implementation.
-    PqcProviderKeyHandler public_only_key{nullptr, std::vector<std::uint8_t>(1312U), key_handle};
-    params.bound_key_handler = &public_only_key;
+    // A private-key descriptor without its native handle is incompatible.
+    PqcProviderKeyHandler key_without_native_handle{
+        nullptr,
+        std::vector<std::uint8_t>(key_request.algorithm.encoded_public_key_size_bytes),
+        generated.value()->GetHandle()};
+    params.bound_key_handler = &key_without_native_handle;
     auto incompatible_key_initialization = handler->InitializeContext(params);
     ASSERT_FALSE(incompatible_key_initialization.has_value());
     EXPECT_EQ(incompatible_key_initialization.error(), common::DaemonErrorCode::kIncompatibleKeyType);

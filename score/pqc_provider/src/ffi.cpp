@@ -135,7 +135,7 @@ struct pqc_provider_key_handle
     }
 
   private:
-    pqc_provider_algorithm algorithm_{};
+    pqc_provider_algorithm algorithm_;
     KeyFamily family_{KeyFamily::kSignature};
     std::vector<std::uint8_t> public_key_;
     std::vector<std::uint8_t> secret_key_;
@@ -160,7 +160,7 @@ extern "C" {
 pqc_provider_status pqc_provider_keypair_generate(const pqc_provider_algorithm algorithm,
                                                   pqc_provider_key_handle** const key)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         if (key == nullptr)
         {
             return PqcProviderStatusInvalidArgument;
@@ -218,7 +218,7 @@ pqc_provider_status pqc_provider_sign(const pqc_provider_key_handle* const key,
                                       std::uint8_t* const signature_output,
                                       std::size_t* const signature_len)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         if (ValidateKey(key, KeyFamily::kSignature) != PqcProviderStatusOk || !IsValidInput(message, message_len) ||
             signature_output == nullptr || signature_len == nullptr)
         {
@@ -259,7 +259,7 @@ pqc_provider_status pqc_provider_verify(const pqc_provider_key_handle* const key
                                         const std::uint8_t* const signature_input,
                                         const std::size_t signature_len)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         if (ValidateKey(key, KeyFamily::kSignature) != PqcProviderStatusOk || !IsValidInput(message, message_len) ||
             signature_input == nullptr)
         {
@@ -287,7 +287,7 @@ pqc_provider_status pqc_provider_verify_public_key(const pqc_provider_algorithm 
                                                    const std::uint8_t* const signature_input,
                                                    const std::size_t signature_len)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         const char* const method = SignatureMethod(algorithm);
         if (method == nullptr)
         {
@@ -317,7 +317,7 @@ pqc_provider_status pqc_provider_verify_public_key(const pqc_provider_algorithm 
 pqc_provider_status pqc_provider_kem_keypair_generate(const pqc_provider_algorithm algorithm,
                                                       pqc_provider_key_handle** const key)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         if (key == nullptr)
         {
             return PqcProviderStatusInvalidArgument;
@@ -376,7 +376,7 @@ pqc_provider_status pqc_provider_kem_encapsulate(const pqc_provider_algorithm al
                                                  std::uint8_t* const shared_secret,
                                                  std::size_t* const shared_secret_len)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         const char* const method = KemMethod(algorithm);
         if (method == nullptr)
         {
@@ -420,7 +420,7 @@ pqc_provider_status pqc_provider_kem_decapsulate(const pqc_provider_key_handle* 
                                                  std::uint8_t* const shared_secret,
                                                  std::size_t* const shared_secret_len)
 {
-    return GuardAbiCall([&]() {
+    return GuardAbiCall([&] {
         if (ValidateKey(key, KeyFamily::kKem) != PqcProviderStatusOk || ciphertext == nullptr ||
             shared_secret == nullptr || shared_secret_len == nullptr)
         {
