@@ -487,7 +487,7 @@
 <p class="admonition-title">Note</p>
 <p>Document header</p>
 </div>
-<div class="need_container docutils container" id="SNCB-9b1f485f">
+<div class="need_container docutils container" id="SNCB-9c9583cf">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__pqc_provider">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -571,11 +571,14 @@ configuration live in <code class="docutils literal notranslate"><span class="pr
 </section>
 <section id="backwards-compatibility">
 <h2>Backwards Compatibility<a class="headerlink" href="#backwards-compatibility" title="Link to this heading">#</a></h2>
-<p>The C function signatures, algorithm identifiers and status values are
-unchanged. Supported operations now produce cryptographic results. The
-previous placeholder returned <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code>.
-Bazel consumers should use <code class="docutils literal notranslate"><span class="pre">//score/pqc_provider:pqc_provider_staticlib</span></code>.
-The Rust crate target has been removed.</p>
+<p>The daemon uses the C ABI declared in <code class="docutils literal notranslate"><span class="pre">include/pqc_provider_ffi.h</span></code>.
+Bazel consumers link <code class="docutils literal notranslate"><span class="pre">//score/pqc_provider:pqc_provider_staticlib</span></code>.
+The target provides a native library. Rust callers need bindings to the
+C interface to use it.</p>
+<p>Callers must check the returned status before using output buffers.
+For example, <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusVerificationFailed</span></code> indicates an invalid
+signature, while <code class="docutils literal notranslate"><span class="pre">PqcProviderStatusUnsupportedAlgorithm</span></code> indicates that
+the requested operation does not support the selected algorithm.</p>
 </section>
 <section id="security-impact">
 <h2>Security Impact<a class="headerlink" href="#security-impact" title="Link to this heading">#</a></h2>
@@ -586,8 +589,8 @@ See <a class="reference internal" href="safety_analysis/aou_requirements_templat
 </section>
 <section id="safety-impact">
 <h2>Safety Impact<a class="headerlink" href="#safety-impact" title="Link to this heading">#</a></h2>
-<p>The component remains QM. The process and complexity assessment for the
-current implementation is pending. See <a class="reference internal" href="component_classification.html"><span class="doc">Component Classification</span></a>.</p>
+<p>The component is designated QM. The process and complexity assessment
+is pending. See <a class="reference internal" href="component_classification.html"><span class="doc">Component Classification</span></a>.</p>
 </section>
 <section id="license-impact">
 <h2>License Impact<a class="headerlink" href="#license-impact" title="Link to this heading">#</a></h2>
