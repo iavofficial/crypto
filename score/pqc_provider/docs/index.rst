@@ -63,11 +63,15 @@ configuration live in ``third_party/liboqs``.
 Backwards Compatibility
 =======================
 
-The C function signatures, algorithm identifiers and status values are
-unchanged. Supported operations now produce cryptographic results. The
-previous placeholder returned ``PqcProviderStatusUnsupportedAlgorithm``.
-Bazel consumers should use ``//score/pqc_provider:pqc_provider_staticlib``.
-The Rust crate target has been removed.
+The daemon uses the C ABI declared in ``include/pqc_provider_ffi.h``.
+Bazel consumers link ``//score/pqc_provider:pqc_provider_staticlib``.
+The target provides a native library. Rust callers need bindings to the
+C interface to use it.
+
+Callers must check the returned status before using output buffers.
+For example, ``PqcProviderStatusVerificationFailed`` indicates an invalid
+signature, while ``PqcProviderStatusUnsupportedAlgorithm`` indicates that
+the requested operation does not support the selected algorithm.
 
 Security Impact
 ===============
@@ -80,8 +84,8 @@ See :doc:`safety_analysis/aou_requirements_template` for caller obligations.
 Safety Impact
 =============
 
-The component remains QM. The process and complexity assessment for the
-current implementation is pending. See :doc:`component_classification`.
+The component is designated QM. The process and complexity assessment
+is pending. See :doc:`component_classification`.
 
 License Impact
 ==============

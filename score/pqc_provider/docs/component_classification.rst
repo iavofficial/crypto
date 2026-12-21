@@ -29,13 +29,12 @@ Component Classification
 Assessment scope
 ----------------
 
-The component is designated QM. The earlier assessment covered a single
-constant-returning function. Its process and complexity ratings cannot
-be applied to the C++ backend without review. The classification outcome
-for the current implementation remains open.
+The component is designated QM. The assessment covers the C++ adapter,
+its C interface and the integration of liboqs. The process and complexity
+ratings and the classification outcome are pending review.
 
-Evidence for reassessment
--------------------------
+Evidence for assessment
+-----------------------
 
 .. list-table:: Review inputs
    :header-rows: 1
@@ -54,5 +53,5 @@ Evidence for reassessment
        for the revision being assessed.
 
 Review the evidence for process uncertainty (P) and implementation
-complexity (C) before assigning a new classification outcome (CLAS_OUT).
+complexity (C) before assigning the classification outcome (CLAS_OUT).
 Record the review rationale and any resulting qualification activities.
