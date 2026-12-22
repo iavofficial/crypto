@@ -26,164 +26,32 @@ Component Classification
    :realizes: wp__sw_component_class
    :tags: pqc_provider
 
-| Classification of ``pqc_provider``
-|
-| GitHub: ``https://github.com/eclipse-score/crypto/tree/main/score/t.b.d``
-|
-| Additional documentation considered:
-| - ``docs/index.rst``
-| - ``docs/requirements/requirements.rst``
-| - ``docs/architecture/component_architecture.rst``
+Assessment scope
+----------------
 
+The component is designated QM. The assessment covers the C++ adapter,
+its C interface and the integration of liboqs. The process and complexity
+ratings and the classification outcome are pending review.
 
-Step 1: Determine (P): the uncertainty of the Processes applied
----------------------------------------------------------------
+Evidence for assessment
+-----------------------
 
-| Apply the process measures to determine (P).
-| The result of a process measure shall have as outcome [HE, PE, NE]
-| - HE: High Evidence
-| - PE: Partly Evidence but Manageable
-| - NE: No Evidence
+.. list-table:: Review inputs
+   :header-rows: 1
 
-.. list-table:: Determine (P)
-        :header-rows: 1
+   * - Area
+     - Evidence
+   * - Requirements and design
+     - :doc:`requirements/requirements`, :doc:`architecture/component_architecture`
+       and :doc:`detailed_design/detailed_design_example`.
+   * - Implementation
+     - Ten C functions, two algorithm families, opaque key handles and caller-owned buffers.
+   * - External dependency
+     - The archive pin in ``MODULE.bazel`` and the build rules and configuration in ``third_party/liboqs``.
+   * - Verification
+     - C interface tests, direct liboqs tests and daemon tests. Review coverage
+       for the revision being assessed.
 
-        * - Id
-          - Indicator for applying process
-          - Result
-          - Rationale for result
-
-        * - 1
-          - Are rules, state-of-the art processes applied for the design, implementation and verification?
-          - HE
-          - Basic project rules are applied (Rust 2021 crate, tests, standard docs structure).
-
-        * - 2
-          - Are requirements available?
-          - HE
-          - Initial component requirements are documented.
-
-        * - 3
-          - Are specifications for functionalities and properties available (architecture)?
-          - HE
-          - Initial component architecture documentation is available.
-
-        * - 4
-          - Are design specifications available?
-          - HE
-          - Detailed design baseline exists for current low complexity scope.
-
-        * - 5
-          - Are configuration specification and data available, if applicable?
-          - HE
-          - No dedicated configuration data is currently required.
-
-        * - 6
-          - Are verification measures including tests and reports available?
-          - HE
-          - Hello-world test exists and verifies expected output.
-
-
-| (P=1) shall be selected when none of the determined process measures indicate PE or NE.
-| (P=2) shall be selected when at least one of the determined process measures indicate PE or NE, but the gaps evaluated are acceptable, means
-|       the risk of systematic faults due to these gaps is sufficiently low or manageable by mitigating the gaps.
-| (P=3) in all other cases.
-
-``pqc_provider`` is determined as ``P=1``
-
-
-Step 2: Determine (C): the uncertainty of finding systematic faults based on the Complexity
--------------------------------------------------------------------------------------------
-
-| Apply the complexity measures to determine (C).
-| The result of a complexity measure shall have as outcome [NH, HM, NM]
-| - NH: Not High
-| - HM: High but Manageable
-| - NM: high and Not Manageable
-|
-| **Complexity measure for programming language: RUST**
-
-.. list-table:: Determine (C) for RUST
-    :header-rows: 1
-
-    * - Id
-      - Indicator for high Complexity
-      - Complexity measure Tool
-      - Result
-      - Number
-
-    * - 1
-      - High amount of Lines of Code
-      - Lines of Code (without comments) (generated code is excluded, e.g. ProtoCmpl)
-      - NH
-      - 1 function
-
-    * - 2
-      - Unsafe code used / total unsafe code
-      - Count:
-            * LoUC+N: lines of unsafe code with safety note
-            * LoUC  : lines of unsafe code, no safety note
-      - NH
-      - 0
-
-    * - 3
-      - | Test exists / Coverage (Function, Line)
-        | (maybe better: testability, but how to measure?)
-      - Existing Tests Coverage
-      - NH
-      - 1 test present
-
-    * - 4
-      - High amount of public function interfaces
-      - Number of public function interfaces
-      - NH
-      - 1 public function
-
-    * - 5
-      - High amount of function parameters
-      - Number of parameters
-      - NH
-      - 0 parameters for public API
-
-
-| (C=1) shall be selected when none of the determined complexity measures indicate HM or NM.
-| (C=2) shall be selected when at least one of the determined complexity measures indicate HM or NM, but the gaps evaluated are acceptable, means
-|       the risk of systematic faults due to these gaps is sufficiently low in the context of the project or manageable by mitigating the gaps.
-| (C=3) in all other cases.
-|
-
-``pqc_provider`` is determined as ``C=1``
-
-
-Step 3: Determine (CLAS_OUT): the classification outcome
---------------------------------------------------------
-
-| Select CLAS_OUT depending on the determined values of (C) and (P)
-
-+-------+-----------------------+
-| ( C ) | ( P )                 |
-+-------+-------+-------+-------+
-|       |  1    |  2    |  3    |
-+=======+=======+=======+=======+
-| 1     |  Q    |  Q    | QR    |
-+-------+-------+-------+-------+
-| 2     |  QR   | QR    | QR    |
-+-------+-------+-------+-------+
-| 3     |  QR   | QR    | NQ    |
-+-------+-------+-------+-------+
-
-``pqc_provider`` is classified as ``CLAS_OUT=Q``
-
-
-Step 4: Document all results and rationale for choosing (P) and (C) and (CLAS_OUT)
-----------------------------------------------------------------------------------
-This document
-
-
-Step 5: Based on (CLAS_OUT) select the activities
--------------------------------------------------
-
-| As soon as the change request containing this is in status "Accepted", the module safety plan for the component development is adapted based on the following: (select according to above result)
-| - Q: Follow the processes for qualification of software components in a safety context.
-| - QR: Follow the process for pre-existing software architectural elements
-| - NQ: Do no use this element in safety context
+Review the evidence for process uncertainty (P) and implementation
+complexity (C) before assigning the classification outcome (CLAS_OUT).
+Record the review rationale and any resulting qualification activities.

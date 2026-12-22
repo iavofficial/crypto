@@ -28,46 +28,13 @@ Component Architecture Documentation
 Overview
 --------
 
-The PQC Provider component is a lightweight Rust library exposing one public API
-to return a deterministic baseline message.
-
-Requirements Linked to Component Architecture
----------------------------------------------
-
-.. code-block:: none
-
-   .. needtable:: Overview of Component Requirements
-      :style: table
-      :columns: title;id
-      :filter: search("comp_arch_sta__archdes$", "fulfils_back")
-      :colwidths: 70,30
-
-Description
------------
-
-The component currently has no internal sub-components. Public API and
-implementation are both located in ``src/main.rs``.
-
-Design constraints:
-
-- Keep API deterministic and side-effect free.
-- Keep implementation simple for initial onboarding and traceability.
-
-Rationale Behind Architecture Decomposition
-*******************************************
-
-No decomposition into lower-level components is introduced in this initial
-version because complexity is low and responsibilities are clear.
-
-.. note:: Common decisions across components / cross cutting concepts is at the higher level.
+The Crypto daemon routes ML-DSA operations through its sign and verify
+handlers and ML-KEM operations through key management. The backend provides
+synchronous calls. The daemon retains responsibility for permission checks
+and the mapping of backend status codes to Crypto API results.
 
 Static Architecture
 -------------------
-
-The components are designed to cover the expectations from the feature architecture
-(i.e. if already exists a definition it should be taken over and enriched).
-
-A component can optional also consist of lower level components to further structure the architecture. The component and its static views can also optionally use interfaces provided by other components.
 
 .. comp:: PQC Provider
    :id: comp__pqc_provider
@@ -84,7 +51,12 @@ A component can optional also consist of lower level components to further struc
    :safety: QM
    :status: valid
    :belongs_to: comp__pqc_provider
-   :fulfils: comp_req__pqc_provider__provide_hello_message
+   :fulfils: comp_req__pqc_provider__key_generation, comp_req__pqc_provider__public_key, comp_req__pqc_provider__capacity, comp_req__pqc_provider__length, comp_req__pqc_provider__family, comp_req__pqc_provider__destroy
+
+   The daemon links the C++ adapter and includes the public C header.
+   The adapter declares ``//third_party/liboqs:liboqs`` as an implementation
+   dependency. Only the provider package and its subpackages can use this
+   alias from outside the third-party package.
 
    .. needarch::
       :scale: 50
@@ -102,26 +74,27 @@ Dynamic Architecture
    :safety: QM
    :status: valid
    :belongs_to: comp__pqc_provider
-   :fulfils: comp_req__pqc_provider__provide_hello_message
+   :fulfils: comp_req__pqc_provider__sign, comp_req__pqc_provider__verify, comp_req__pqc_provider__invalid_signature, comp_req__pqc_provider__encapsulate, comp_req__pqc_provider__decapsulate
 
-   Caller invokes ``get_hello_message()`` and receives the constant baseline
-   string response immediately.
+   * For signing, the daemon passes a generated key handle. Verification
+     accepts either the handle or an imported public key. The daemon maps
+     an invalid signature to a completed verification with result ``false``.
+   * For encapsulation, the daemon supplies the recipient's public key.
+     Decapsulation uses the recipient's handle and the ciphertext.
+     The daemon wraps each resulting shared secret in a key handler.
 
 Interfaces
 ----------
 
-.. real_arc_int:: Public hello message interface
-   :id: real_arc_int__pqc_provider__get_hello_message
+.. real_arc_int:: PQC Provider C ABI
+   :id: real_arc_int__pqc_provider__c_abi
    :version: 1
-   :security: NO
+   :security: YES
    :safety: QM
    :status: valid
-   :language: rust
+   :language: cpp
 
-Internal Components
--------------------
-
-No internal components are defined in this baseline version.
-
-.. note::
-   Architecture can be split into multiple files. At component level the public interfaces to be used by the user and tester to be shown.
+   The C++ adapter exports functions with C linkage. The declarations in ``score/pqc_provider/include/pqc_provider_ffi.h``
+   define the algorithm identifiers, status codes and opaque key type.
+   The :doc:`../detailed_design/detailed_design_example` describes ownership
+   and the call sequence.
