@@ -11,14 +11,14 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 
-#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/pqc_provider.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_key_factory.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_key_handler.hpp"
 #include "score/crypto/src/daemon/provider/score_provider/pqc_provider/key_management/pqc_provider_shared_secret_handler.hpp"
+#include "score/crypto/src/daemon/provider/score_provider/pqc_provider/pqc_provider.hpp"
 
-#include "score/crypto/types/common.hpp"
 #include "score/crypto/src/daemon/common/actors.hpp"
 #include "score/crypto/src/daemon/common/context/context_types.hpp"
+#include "score/crypto/src/daemon/common/context/handler_init_params.hpp"
 #include "score/crypto/src/daemon/data_manager/data_manager.hpp"
 #include "score/crypto/src/daemon/key_management/core/key_management_authorization.hpp"
 #include "score/crypto/src/daemon/key_management/core/key_management_service.hpp"
@@ -26,7 +26,7 @@
 #include "score/crypto/src/daemon/key_management/nodes/key_slot_data_node.hpp"
 #include "score/crypto/src/daemon/key_management/slot/slot_registry.hpp"
 #include "score/crypto/src/daemon/provider/executors/key_mgmt_executor.hpp"
-#include "score/crypto/src/daemon/common/context/handler_init_params.hpp"
+#include "score/crypto/types/common.hpp"
 
 #include <gtest/gtest.h>
 
@@ -228,23 +228,23 @@ class PqcProviderKeyExportTest : public ::testing::Test
         key_executor = std::make_unique<provider::crypto_executor::KeyManagementExecutor>(factory, nullptr, service);
     }
 
-    score::crypto::Expected<common::ResponseParameters, Error> Import(
-        std::string_view algorithm, const std::vector<std::uint8_t>& public_key, Permission permissions)
+    score::crypto::Expected<common::ResponseParameters, Error> Import(std::string_view algorithm,
+                                                                      const std::vector<std::uint8_t>& public_key,
+                                                                      Permission permissions)
     {
-        common::RequestParameters request{
-            algorithm,
-            static_cast<std::uint32_t>(permissions),
-            static_cast<std::uint32_t>(score::crypto::FormatType::kRaw),
-            score::cpp::span<const std::uint8_t>{public_key.data(), public_key.size()}};
+        common::RequestParameters request{algorithm,
+                                          static_cast<std::uint32_t>(permissions),
+                                          static_cast<std::uint32_t>(score::crypto::FormatType::kRaw),
+                                          score::cpp::span<const std::uint8_t>{public_key.data(), public_key.size()}};
         return key_executor->Execute(
             context, {common::actors::OP_ACTOR_KEY_MANAGEMENT, key_management::operations::KEY_IMPORT}, request);
     }
 
-    score::crypto::Expected<common::ResponseParameters, Error> ExecuteExport(
-        common::OperationAction action, data_manager::DataNodeId key_id)
+    score::crypto::Expected<common::ResponseParameters, Error> ExecuteExport(common::OperationAction action,
+                                                                             data_manager::DataNodeId key_id)
     {
-        common::RequestParameters request{
-            static_cast<std::uint64_t>(key_id), static_cast<std::uint32_t>(score::crypto::FormatType::kRaw)};
+        common::RequestParameters request{static_cast<std::uint64_t>(key_id),
+                                          static_cast<std::uint32_t>(score::crypto::FormatType::kRaw)};
         if (action == key_management::operations::KEY_EXPORT)
         {
             request.emplace_back(score::cpp::span<std::uint8_t>{export_output.data(), export_output.size()});
@@ -254,8 +254,8 @@ class PqcProviderKeyExportTest : public ::testing::Test
 
     data_manager::DataNodeId Register(key_management::IKeyHandler::Sptr key)
     {
-        auto registered = service->RegisterKeyMaterial(
-            {kClientId, context.context_node_id, kProviderId}, std::move(key));
+        auto registered =
+            service->RegisterKeyMaterial({kClientId, context.context_node_id, kProviderId}, std::move(key));
         EXPECT_TRUE(registered.has_value());
         return registered.has_value() ? registered.value().node_id : 0U;
     }
@@ -318,8 +318,8 @@ TEST_F(PqcProviderKeyExportTest, PrivateExportPermissionCannotOverridePublicKeyD
     auto handle = KemHandle(key_management::KeyMaterialKind::kPublicKey);
     handle.permissions = Permission::kExport;
     handle.public_key_permissions = Permission::kNone;
-    const auto key_id = Register(std::make_shared<PqcProviderKeyHandler>(
-        nullptr, std::vector<std::uint8_t>(1184U, 0xA5U), handle));
+    const auto key_id =
+        Register(std::make_shared<PqcProviderKeyHandler>(nullptr, std::vector<std::uint8_t>(1184U, 0xA5U), handle));
     ASSERT_NE(key_id, 0U);
 
     auto lease = service->AcquireKeyForOperation(kClientId, key_id, kProviderId, Permission::kExport);
@@ -356,9 +356,9 @@ TEST_F(PqcProviderKeyExportTest, UnspecifiedPublicPermissionsAllowExportAndExpor
 TEST_F(PqcProviderKeyExportTest, NonPublicKeyRolesCannotUsePublicExportPermissions)
 {
     for (const auto kind : {key_management::KeyMaterialKind::kPrivateKey,
-                           key_management::KeyMaterialKind::kSymmetricKey,
-                           key_management::KeyMaterialKind::kSharedSecret,
-                           key_management::KeyMaterialKind::kUnspecified})
+                            key_management::KeyMaterialKind::kSymmetricKey,
+                            key_management::KeyMaterialKind::kSharedSecret,
+                            key_management::KeyMaterialKind::kUnspecified})
     {
         SCOPED_TRACE(static_cast<std::uint8_t>(kind));
         for (const auto public_permissions :
@@ -370,8 +370,8 @@ TEST_F(PqcProviderKeyExportTest, NonPublicKeyRolesCannotUsePublicExportPermissio
             handle.is_asymmetric = (kind == key_management::KeyMaterialKind::kPrivateKey);
             handle.permissions = Permission::kDerive;
             handle.public_key_permissions = public_permissions;
-            const auto key_id = Register(
-                std::make_shared<PqcProviderKeyHandler>(nullptr, std::vector<std::uint8_t>{}, handle));
+            const auto key_id =
+                Register(std::make_shared<PqcProviderKeyHandler>(nullptr, std::vector<std::uint8_t>{}, handle));
             ASSERT_NE(key_id, 0U);
 
             auto lease = service->AcquireKeyForOperation(kClientId, key_id, kProviderId, Permission::kExport);
@@ -383,7 +383,8 @@ TEST_F(PqcProviderKeyExportTest, NonPublicKeyRolesCannotUsePublicExportPermissio
 
 TEST_F(PqcProviderKeyExportTest, PrivateAndSymmetricKeysRetainTheirOwnExportPermissions)
 {
-    for (const auto kind : {key_management::KeyMaterialKind::kPrivateKey, key_management::KeyMaterialKind::kSymmetricKey})
+    for (const auto kind :
+         {key_management::KeyMaterialKind::kPrivateKey, key_management::KeyMaterialKind::kSymmetricKey})
     {
         key_management::ProviderKeyHandle handle{};
         handle.provider_id = kProviderId;
@@ -391,8 +392,8 @@ TEST_F(PqcProviderKeyExportTest, PrivateAndSymmetricKeysRetainTheirOwnExportPerm
         handle.is_asymmetric = (kind == key_management::KeyMaterialKind::kPrivateKey);
         handle.permissions = Permission::kExport;
         handle.public_key_permissions = Permission::kNone;
-        const auto key_id = Register(
-            std::make_shared<PqcProviderKeyHandler>(nullptr, std::vector<std::uint8_t>{}, handle));
+        const auto key_id =
+            Register(std::make_shared<PqcProviderKeyHandler>(nullptr, std::vector<std::uint8_t>{}, handle));
         ASSERT_NE(key_id, 0U);
 
         auto lease = service->AcquireKeyForOperation(kClientId, key_id, kProviderId, Permission::kExport);
@@ -402,8 +403,8 @@ TEST_F(PqcProviderKeyExportTest, PrivateAndSymmetricKeysRetainTheirOwnExportPerm
 
 TEST_F(PqcProviderKeyExportTest, PqcProviderSharedSecretRemainsNonExportable)
 {
-    const auto key_id = Register(std::make_shared<PqcProviderSharedSecretHandler>(
-        key_management::SecureKeyBytes{32U}, kProviderId));
+    const auto key_id =
+        Register(std::make_shared<PqcProviderSharedSecretHandler>(key_management::SecureKeyBytes{32U}, kProviderId));
     ASSERT_NE(key_id, 0U);
     for (const auto action : {key_management::operations::KEY_GET_EXPORT_SIZE, key_management::operations::KEY_EXPORT})
     {
@@ -487,23 +488,60 @@ INSTANTIATE_TEST_SUITE_P(LoadAndSlotInfo,
                                            key_management::operations::KEY_SLOT_INFO));
 
 // ---------------------------------------------------------------------------
-// Key-generation dispatch
-// Key-generation dispatch to backend
+// Key generation, encapsulation, and decapsulation
 // ---------------------------------------------------------------------------
 
-TEST(PqcProviderKeyManagementTest, RoutesKemKeyGenerationToKemBackendPath)
+TEST(PqcProviderKeyManagementTest, EncapsulatesAndDecapsulatesWithDeriveOnlySharedSecrets)
 {
+    using Permission = score::crypto::KeyOperationPermission;
     PqcProviderKeyFactory factory{common::ProviderId{7U}};
+    const auto descriptor = *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768");
     key_management::KeyGenerationRequest request{};
-    request.algorithm = *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768");
+    request.algorithm = descriptor;
+    request.permissions = Permission::kAgree;
+    request.public_key_permissions = Permission::kExport;
 
-    // The current Rust FFI is a deliberate placeholder and therefore returns
-    // unsupported algorithm. The call still exercises the KEM-specific branch
-    // in the factory; once the FFI is implemented this test should be changed
-    // to assert the generated key metadata and public-key size.
-    auto result = factory.GenerateKey(request);
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), common::DaemonErrorCode::kUnsupportedAlgorithm);
+    auto generated = factory.GenerateKey(request);
+    ASSERT_TRUE(generated.has_value());
+    ASSERT_EQ(generated.value()->GetHandle().material_kind, key_management::KeyMaterialKind::kPrivateKey);
+
+    const auto exported_public_key = generated.value()->Export();
+    ASSERT_TRUE(exported_public_key.has_value());
+    ASSERT_EQ(exported_public_key->bytes.size(), descriptor.encoded_public_key_size_bytes);
+
+    key_management::KeyImportRequest import_request{};
+    import_request.algorithm = descriptor;
+    import_request.format = score::crypto::FormatType::kRaw;
+    import_request.permissions = Permission::kAgree;
+    import_request.key_data = exported_public_key->bytes.data();
+    import_request.key_data_size = exported_public_key->bytes.size();
+    auto imported_public_key = factory.ImportKey(import_request);
+    ASSERT_TRUE(imported_public_key.has_value());
+
+    const key_management::KeyEncapsulationRequest encapsulation_request{*imported_public_key.value(), descriptor};
+    const auto expected_ciphertext_size = factory.GetEncapsulationCiphertextSize(descriptor);
+    ASSERT_TRUE(expected_ciphertext_size.has_value());
+
+    auto encapsulated = factory.EncapsulateKey(encapsulation_request);
+    ASSERT_TRUE(encapsulated.has_value());
+    ASSERT_EQ(encapsulated->ciphertext.size(), expected_ciphertext_size.value());
+    ASSERT_NE(encapsulated->shared_secret, nullptr);
+    const auto& encapsulated_secret = *encapsulated->shared_secret;
+    EXPECT_EQ(encapsulated_secret.GetHandle().material_kind, key_management::KeyMaterialKind::kSharedSecret);
+    EXPECT_EQ(encapsulated_secret.GetHandle().permissions, Permission::kDerive);
+    const auto encapsulated_export = encapsulated_secret.Export();
+    ASSERT_FALSE(encapsulated_export.has_value());
+    EXPECT_EQ(encapsulated_export.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
+
+    const key_management::KeyDecapsulationRequest decapsulation_request{
+        *generated.value(), descriptor, {encapsulated->ciphertext.data(), encapsulated->ciphertext.size()}};
+    auto decapsulated = factory.DecapsulateKey(decapsulation_request);
+    ASSERT_TRUE(decapsulated.has_value());
+    EXPECT_EQ(decapsulated.value()->GetHandle().material_kind, key_management::KeyMaterialKind::kSharedSecret);
+    EXPECT_EQ(decapsulated.value()->GetHandle().permissions, Permission::kDerive);
+    const auto decapsulated_export = decapsulated.value()->Export();
+    ASSERT_FALSE(decapsulated_export.has_value());
+    EXPECT_EQ(decapsulated_export.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
 }
 
 // ---------------------------------------------------------------------------
@@ -594,11 +632,15 @@ TEST(PqcProviderKeyManagementTest, ImportedKemPublicKeyUsesItsPublicAgreePermiss
         EXPECT_EQ(imported.value()->GetHandle().public_key_permissions.value(), permissions);
 
         const auto result = factory.EncapsulateKey({*imported.value(), request.algorithm});
-        ASSERT_FALSE(result.has_value());
-        // With permission, validation passes and the current FFI stub reports unsupported.
-        EXPECT_EQ(result.error(), permissions == Permission::kAgree
-                                      ? common::DaemonErrorCode::kUnsupportedAlgorithm
-                                      : common::DaemonErrorCode::kKeyOperationNotPermitted);
+        if (permissions == Permission::kAgree)
+        {
+            EXPECT_TRUE(result.has_value());
+        }
+        else
+        {
+            ASSERT_FALSE(result.has_value());
+            EXPECT_EQ(result.error(), common::DaemonErrorCode::kKeyOperationNotPermitted);
+        }
     }
 }
 
@@ -611,8 +653,7 @@ TEST(PqcProviderKeyManagementTest, UnspecifiedPublicPermissionsRemainUnrestricte
 
     const auto result = factory.EncapsulateKey({public_key, *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768")});
 
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), common::DaemonErrorCode::kUnsupportedAlgorithm);
+    EXPECT_TRUE(result.has_value());
 }
 
 TEST(PqcProviderKeyManagementTest, DecapsulationCannotUsePublicAgreePermission)
@@ -642,8 +683,9 @@ TEST(PqcProviderKeyManagementTest, DecapsulationRejectsInvalidCiphertextBeforeCa
     PqcProviderKeyHandler private_key{nullptr, {}, KemHandle(key_management::KeyMaterialKind::kPrivateKey)};
     const std::vector<std::uint8_t> invalid_ciphertext(1U);
 
-    auto result = factory.DecapsulateKey(
-        {private_key, *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768"), {invalid_ciphertext.data(), invalid_ciphertext.size()}});
+    auto result = factory.DecapsulateKey({private_key,
+                                          *::score::crypto::GetAlgorithmDescriptor("ML-KEM-768"),
+                                          {invalid_ciphertext.data(), invalid_ciphertext.size()}});
 
     ASSERT_FALSE(result.has_value());
     EXPECT_EQ(result.error(), common::DaemonErrorCode::kInvalidArgument);
